@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DiskDoctor.App/DiskDoctor.App.csproj" />
+    <Project Path="src/DiskDoctor.Domain/DiskDoctor.Domain.csproj" />
+    <Project Path="src/DiskDoctor.Infrastructure.Windows/DiskDoctor.Infrastructure.Windows.csproj" />
+    <Project Path="src/DiskDoctor.Persistence/DiskDoctor.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DiskDoctor.App.Tests/DiskDoctor.App.Tests.csproj" />
+    <Project Path="tests/DiskDoctor.Domain.Tests/DiskDoctor.Domain.Tests.csproj" />
+    <Project Path="tests/DiskDoctor.Infrastructure.Windows.Tests/DiskDoctor.Infrastructure.Windows.Tests.csproj" />
+    <Project Path="tests/DiskDoctor.Persistence.Tests/DiskDoctor.Persistence.Tests.csproj" />
+  </Folder>
+</Solution>

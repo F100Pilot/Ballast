@@ -1,6 +1,6 @@
 # ADR-0003 — Motor de análise e meta de performance
 
-- Estado: **Proposto** (a meta numérica fica pendente do spike S1)
+- Estado: **Aceite** (2026-12-10) (a meta numérica fica pendente do spike S1)
 
 ## Contexto
 Requisitos: 500 GB em < 5 min; não contar nada em duplicado; não entrar em ciclos; ignorar ficheiros só na cloud sem os descarregar; hardlinks (recuperável ≠ aparente); progresso e cancelamento. A leitura da MFT está fora do âmbito.

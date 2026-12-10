@@ -1,0 +1,91 @@
+namespace DiskDoctor.Domain.Scanning;
+
+public sealed record ScanOptions
+{
+    /// <summary>Files kept per directory for the "top N per level" view; the rest is aggregated.</summary>
+    public int TopFilesPerDirectory { get; init; } = 50;
+
+    /// <summary>Files at or above this size are collected globally (large files, snapshots).</summary>
+    public long LargeFileCollectionThreshold { get; init; } = 100L * 1024 * 1024;
+
+    /// <summary>Defense in depth against pathological trees (ADR-0003).</summary>
+    public int MaxDepth { get; init; } = 1024;
+
+    public int DegreeOfParallelism { get; init; } = Math.Max(2, Environment.ProcessorCount);
+}
+
+/// <summary>A file kept in a node's top-N list or in the global large-file list.</summary>
+public sealed record FileItem(string FullPath, long Size, DateTime LastWriteUtc, uint LinkCount)
+{
+    public string Name => Common.WinPath.GetName(FullPath);
+
+    public bool IsSharedByHardlink => LinkCount > 1;
+}
+
+/// <summary>Live progress counters. Written by workers, polled by the UI.</summary>
+public sealed class ScanProgress
+{
+    private long _files;
+    private long _directories;
+    private long _bytes;
+    private string _currentPath = string.Empty;
+
+    public long FilesScanned => Interlocked.Read(ref _files);
+
+    public long DirectoriesScanned => Interlocked.Read(ref _directories);
+
+    public long BytesScanned => Interlocked.Read(ref _bytes);
+
+    public string CurrentPath => Volatile.Read(ref _currentPath);
+
+    internal void AddDirectory(string path)
+    {
+        Interlocked.Increment(ref _directories);
+        Volatile.Write(ref _currentPath, path);
+    }
+
+    internal void AddFiles(long count, long bytes)
+    {
+        Interlocked.Add(ref _files, count);
+        Interlocked.Add(ref _bytes, bytes);
+    }
+}
+
+public enum ScanStatus
+{
+    Completed,
+    Cancelled,
+}
+
+public sealed record ScanResult(
+    ScanNode Root,
+    IReadOnlyList<FileItem> LargeFiles,
+    DateTime StartedUtc,
+    DateTime FinishedUtc,
+    ScanStatus Status)
+{
+    public bool IsComplete => Status == ScanStatus.Completed;
+
+    /// <summary>Finds a node by normalized path (case-insensitive), or null.</summary>
+    public ScanNode? Find(string normalizedPath)
+    {
+        if (!Common.WinPath.IsSameOrUnder(normalizedPath, Root.FullPath))
+        {
+            return null;
+        }
+
+        var node = Root;
+        while (!Common.WinPath.AreSame(node.FullPath, normalizedPath))
+        {
+            var next = node.Children.FirstOrDefault(c => Common.WinPath.IsSameOrUnder(normalizedPath, c.FullPath));
+            if (next is null)
+            {
+                return null;
+            }
+
+            node = next;
+        }
+
+        return node;
+    }
+}

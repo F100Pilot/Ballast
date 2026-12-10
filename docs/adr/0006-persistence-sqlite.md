@@ -1,6 +1,6 @@
 # ADR-0006 — Persistência em SQLite sem ORM
 
-- Estado: **Proposto**
+- Estado: **Aceite** (2026-12-10)
 
 ## Contexto
 Snapshots históricos (dezenas a centenas de milhares de linhas por snapshot), consultas de diff e um gráfico. Um único utilizador e um único processo escritor (a UI ou o modo headless, nunca os dois ao mesmo tempo).

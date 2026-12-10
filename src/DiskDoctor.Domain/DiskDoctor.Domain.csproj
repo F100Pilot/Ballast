@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>DiskDoctor.Domain</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\rules\rules.v1.json" LogicalName="DiskDoctor.Rules.rules.v1.json" />
+    <InternalsVisibleTo Include="DiskDoctor.Domain.Tests" />
+  </ItemGroup>
+</Project>

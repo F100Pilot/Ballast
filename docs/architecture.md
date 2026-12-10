@@ -1,6 +1,6 @@
 # DiskDoctor — Arquitetura
 
-Estado: **proposta, a aguardar aprovação** (gate da Fase 2).
+Estado: **aprovada** (2026-12-10).
 Decisões detalhadas em [`docs/adr/`](adr/). Wireframes em [`wireframes.md`](wireframes.md).
 
 ## 1. Resumo
@@ -81,7 +81,7 @@ Regra de dependências: `App → Infrastructure.Windows → Domain ← Persisten
 | `IDirectoryReader` | `Win32DirectoryReader` (`FindFirstFileExW`, `FindExInfoBasic`, `FIND_FIRST_EX_LARGE_FETCH`) | Devolve nome, atributos, tamanho, datas e reparse tag |
 | `IFileIdentityProvider` | `GetFileInformationByName(FileStatBasicByNameInfo)` → fallback `CreateFileW` + `GetFileInformationByHandle` | Número de links, File ID, volume |
 | `ILockDetector` | Restart Manager + WMI `Win32_Process` | ADR-0004 |
-| `IRecycler` | `IFileOperation` (COM) | ADR-0005 |
+| `IRecycler` | `SHFileOperationW` (`FOF_ALLOWUNDO`) | ADR-0005 |
 | `ICommandRunner` | `Process` com `UseShellExecute=false` e `ArgumentList` | Só comandos da allow-list (ADR-0002) |
 | `IPathCanonicalizer` | `GetFinalPathNameByHandleW` + `GetLongPathNameW` | Resolve 8.3, junctions e `\\?\` antes da deny-list |
 | `IClock`, `IActionLog`, `ISnapshotStore`, `IScheduler` | — | Injeção para testes |

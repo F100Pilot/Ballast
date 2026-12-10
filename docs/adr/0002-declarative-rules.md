@@ -1,6 +1,6 @@
 # ADR-0002 — Regras declarativas em JSON com allow-list de comandos
 
-- Estado: **Proposto**
+- Estado: **Aceite** (2026-12-10)
 
 ## Contexto
 As categorias (SAFE/REVIEW/PROTECTED) têm de estar num ficheiro versionado e não hardcoded. Uma regra que execute comandos é um vetor de execução de código se o ficheiro for adulterado (threat T2).
