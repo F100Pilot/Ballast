@@ -32,16 +32,10 @@ public sealed class WindowsIntegrationTests : IDisposable
             p.Dispose();
         }
 
-        // Remove junctions first so cleanup never follows them.
-        foreach (var dir in Directory.EnumerateDirectories(_root, "*", SearchOption.AllDirectories).ToList())
-        {
-            if (new DirectoryInfo(dir).LinkTarget is not null)
-            {
-                Directory.Delete(dir);
-            }
-        }
-
-        Directory.Delete(_root, recursive: true);
+        // Never use Directory.EnumerateDirectories(AllDirectories) here: it follows junctions (a loop, or
+        // C:\Windows via the "innocent" link). The app's own permanent delete never follows reparse points.
+        var outcome = new ShellRecycler(new Win32DirectoryReader()).DeletePermanently(_root);
+        Assert.True(outcome.Succeeded, outcome.Message);
     }
 
     private static void Cmd(string arguments)
