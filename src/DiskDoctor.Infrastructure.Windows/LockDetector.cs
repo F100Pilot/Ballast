@@ -1,10 +1,13 @@
 using System.Diagnostics;
 using System.Management;
+
 using DiskDoctor.Domain.Cleanup;
 using DiskDoctor.Domain.FileSystem;
+
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.System.RestartManager;
+
 using DomainPath = DiskDoctor.Domain.Common.WinPath;
 
 namespace DiskDoctor.Infrastructure.Windows;

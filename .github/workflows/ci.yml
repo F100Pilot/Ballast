@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  linux:
+    name: Lint, domain & persistence (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore (NuGet audit fails on known vulnerabilities)
+        run: dotnet restore DiskDoctor.slnx
+      - name: Format check
+        run: dotnet format DiskDoctor.slnx --verify-no-changes --no-restore
+      - name: Build (analyzers, warnings as errors)
+        run: dotnet build DiskDoctor.slnx -c Release --no-restore
+      - name: Domain tests with coverage
+        run: dotnet test --project tests/DiskDoctor.Domain.Tests -c Release --no-build --coverage --coverage-output-format cobertura --coverage-output domain.cobertura.xml --results-directory TestResults
+      - name: Persistence tests
+        run: dotnet test --project tests/DiskDoctor.Persistence.Tests -c Release --no-build
+      - name: Enforce domain coverage >= 80%
+        run: python3 scripts/check_coverage.py TestResults/domain.cobertura.xml DiskDoctor.Domain 80
+      - name: Dependency scan
+        run: |
+          dotnet list DiskDoctor.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -qiE "\b(High|Critical)\b" vulnerable.txt; then echo "High/Critical vulnerabilities found"; exit 1; fi
+
+  windows:
+    name: Windows integration, UI snapshots & single-file publish
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet restore DiskDoctor.slnx
+      - run: dotnet build DiskDoctor.slnx -c Release --no-restore
+      - name: Domain & persistence tests
+        run: |
+          dotnet test --project tests/DiskDoctor.Domain.Tests -c Release --no-build
+          dotnet test --project tests/DiskDoctor.Persistence.Tests -c Release --no-build
+      - name: Windows integration tests (NTFS, junctions, hardlinks, Restart Manager)
+        run: dotnet test --project tests/DiskDoctor.Infrastructure.Windows.Tests -c Release --no-build
+      - name: UI tests (view models + rendered screenshots)
+        env:
+          DISKDOCTOR_SCREENSHOTS: ${{ github.workspace }}\artifacts\screenshots
+        run: dotnet test --project tests/DiskDoctor.App.Tests -c Release --no-build
+      - name: Publish single-file executable
+        run: dotnet publish src/DiskDoctor.App -c Release -r win-x64 -o artifacts/publish
+      - name: Verify single file
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem artifacts/publish -File | Where-Object { $_.Extension -ne '.pdb' }
+          $files | Format-Table Name, Length
+          if (-not (Test-Path artifacts/publish/DiskDoctor.exe)) { throw "DiskDoctor.exe missing" }
+          if ($files.Count -ne 1) { throw "Expected a single file, found $($files.Count)" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DiskDoctor-win-x64
+          path: artifacts/publish/DiskDoctor.exe
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ui-screenshots
+          path: artifacts/screenshots
+          if-no-files-found: ignore

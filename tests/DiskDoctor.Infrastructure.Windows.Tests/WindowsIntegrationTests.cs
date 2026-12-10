@@ -1,4 +1,5 @@
 using System.Diagnostics;
+
 using DiskDoctor.Domain.Cleanup;
 using DiskDoctor.Domain.Rules;
 using DiskDoctor.Domain.Safety;
@@ -150,8 +151,15 @@ public sealed class WindowsIntegrationTests : IDisposable
         var planner = new CleanupPlanner(reader, identity, commands, deny, env, TimeProvider.System);
         var rule = new Rule
         {
-            Id = "test.cache", Name = "t", Group = UsageGroup.Temp, Classification = Classification.Safe, Explanation = "e", Regeneration = "r",
-            Paths = [cacheDir], Target = TargetKind.Directory, Method = CleanupMethod.Recycle,
+            Id = "test.cache",
+            Name = "t",
+            Group = UsageGroup.Temp,
+            Classification = Classification.Safe,
+            Explanation = "e",
+            Regeneration = "r",
+            Paths = [cacheDir],
+            Target = TargetKind.Directory,
+            Method = CleanupMethod.Recycle,
         };
         var plan = await planner.PlanAsync(rule, Ct);
         var executor = new CleanupExecutor(deny, new Win32PathCanonicalizer(), reader, detector, new ShellRecycler(reader), commands, new DriveService(), log, TimeProvider.System);
