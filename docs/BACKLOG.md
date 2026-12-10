@@ -14,6 +14,9 @@
 6. CI verde (Linux + Windows); `dotnet list package --vulnerable` sem High/Critical.
 7. Documentação atualizada (README, ADR, CHANGELOG).
 
+## Estado (v0.1.0)
+✅ Milestones 0 e 1 concluídos · Milestone 2: 2.1, 2.2, 2.3 ✅, 2.4 ⏳, 2.5 ✅ (só sugestão) · Milestone 3: ⏳ · Spikes S1–S4: ⏳ (precisam de Windows real; S2/S3 parcialmente cobertos pelos testes de integração no CI)
+
 ## Milestone 0 — Walking skeleton
 | # | Tarefa | Story |
 |---|---|---|
