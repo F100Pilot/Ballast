@@ -387,3 +387,8 @@ dotnet_naming_style.s_camelcase.required_suffix =
 dotnet_naming_style.s_camelcase.word_separator = 
 dotnet_naming_style.s_camelcase.capitalization = camel_case
 
+
+# --- DiskDoctor overrides ---
+[*.cs]
+# Injectable services keep instance members even when they hold no state.
+dotnet_diagnostic.CA1822.severity = suggestion
