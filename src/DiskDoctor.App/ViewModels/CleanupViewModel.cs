@@ -92,7 +92,7 @@ public sealed class SuggestionCardViewModel(Suggestion suggestion, long maxBytes
 
 public sealed class PlanItemViewModel(CleanupItem item, Action changed) : ObservableObject
 {
-    private bool _isSelected = item.SelectedByDefault && !item.IsRecent && !item.IsLarge;
+    private bool _isSelected = item.SelectedByDefault;
 
     public CleanupItem Item { get; } = item;
 

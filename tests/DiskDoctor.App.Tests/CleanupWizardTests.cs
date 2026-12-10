@@ -52,6 +52,8 @@ public sealed class CleanupWizardTests
         Assert.NotEmpty(downloads.Items);
         Assert.All(downloads.Items, i => Assert.False(i.IsSelected));
         Assert.False(downloads.SelectAllSafeCommand.CanExecute(null)); // REVIEW: one by one only
+        downloads.ExecuteCommand.Execute(null); // nothing selected and not confirmed: must be a no-op
+        Assert.Equal(CategoryState.Pending, downloads.State);
 
         var temp = cleanup.Categories.Single(c => c.Plan.Rule.Id == "os.temp");
         Assert.False(temp.CanExecute); // not acknowledged
@@ -79,8 +81,10 @@ public sealed class CleanupWizardTests
         await cleanup.PreviewAsync();
         var uv = cleanup.Categories.Single();
         Assert.Equal(CleanupMethod.Command, uv.Plan.Method);
+        Assert.Equal(1, uv.SelectedCount); // SAFE category chosen by the user: its item is selected
         uv.Acknowledged = true;
         clock.Now += TimeSpan.FromSeconds(5);
+        Assert.True(uv.CanExecute);
 
         uv.ExecuteCommand.Execute(null);
         await WaitUntil(() => uv.State != CategoryState.Running && uv.State != CategoryState.Pending);

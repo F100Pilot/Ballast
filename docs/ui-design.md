@@ -83,7 +83,7 @@ Princípio: **apagar exige uma sequência de decisões explícitas; nenhum camin
 4. **Assistente em 4 passos**: *Escolher → Rever (dry-run) → Confirmar → Resultado*. Não dá para saltar passos.
 5. **No passo Rever**:
    - nas categorias REVER, cada item vem **desmarcado** e tem de ser marcado um a um;
-   - os itens recentes (< 7 dias) ficam excluídos por defeito;
+   - os itens recentes (< 7 dias) e os com mais de 10 GB nunca entram numa seleção em bloco (têm de ser marcados um a um);
    - os itens PROTEGIDOS nunca aparecem como selecionáveis.
 6. **Confirmar**, por categoria:
    - um resumo (n itens, bytes, método, destino: Reciclagem ou comando);
