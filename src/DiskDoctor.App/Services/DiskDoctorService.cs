@@ -59,6 +59,17 @@ public sealed class DiskDoctorService
 
     public IReadOnlyList<DriveStatus> GetDrives() => _backend.Drives.GetDrives();
 
+    /// <summary>The ready drive that contains the path, or null (used to show "% do disco").</summary>
+    public DriveStatus? DriveOf(string path)
+    {
+        var normalized = WinPath.Normalize(path);
+        return normalized is null
+            ? null
+            : GetDrives().Where(d => d.IsReady && d.TotalBytes > 0 && WinPath.Normalize(d.Root) is { } root && WinPath.IsSameOrUnder(normalized, root))
+                .OrderByDescending(d => d.Root.Length)
+                .FirstOrDefault();
+    }
+
     public Task<ScanResult> ScanAsync(string root, ScanProgress progress, CancellationToken cancellationToken) =>
         new Scanner(_backend.Reader, _backend.Identity, _backend.Time).ScanAsync(root, new ScanOptions(), progress, cancellationToken);
 

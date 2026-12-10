@@ -3,6 +3,12 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/). Versões: `MAJOR.MINOR.PATCH.BUILD`. As três primeiras partes seguem [SemVer](https://semver.org/lang/pt-PT/); BUILD é o número do build de CI.
 
 ## [Unreleased]
+### Added
+- Percentagens em mais ecrãs:
+  - **Análise**: coluna "%" (peso na pasta atual), percentagem nos blocos do treemap e "% do disco" no resumo da pasta;
+  - **Ficheiros grandes**: coluna "% do disco";
+  - **Limpeza**: percentagem do disco que cada sugestão recupera.
+- Percentagens muito pequenas aparecem como "< 0,1 %".
 
 ## [0.2.0] - 2026-12-11
 ### Performance

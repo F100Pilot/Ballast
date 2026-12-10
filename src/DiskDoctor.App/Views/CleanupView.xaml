@@ -314,6 +314,8 @@
                                         <TextBlock Style="{StaticResource Text.Meta}" Text="Recuperável (estimativa)" HorizontalAlignment="Right" />
                                         <TextBlock Style="{StaticResource Text.Figure}" FontSize="24" Text="{Binding Reclaimable}" HorizontalAlignment="Right" />
                                         <TextBlock Style="{StaticResource Text.Meta}" HorizontalAlignment="Right" Text="{Binding Estimate, StringFormat=de {0} ocupados}" />
+                                        <TextBlock Style="{StaticResource Text.Meta}" HorizontalAlignment="Right" Foreground="{StaticResource SafeBrush}" FontWeight="SemiBold" Text="{Binding DiskShare}"
+                                                   Visibility="{Binding DiskShare, Converter={StaticResource VisibleWhen}}" />
                                         <c:BarCell Margin="0,10,0,0" Height="8" Fraction="{Binding ReclaimableFraction}" SecondaryFraction="{Binding SharedFraction}" Fill="{Binding GroupBrush}"
                                                    ToolTip="Sólido: recuperável. Claro: partilhado por hardlinks." />
                                     </StackPanel>

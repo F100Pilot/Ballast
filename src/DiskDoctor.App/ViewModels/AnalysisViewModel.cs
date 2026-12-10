@@ -19,6 +19,9 @@ public sealed class TreeRowViewModel
 
     public required string Size { get; init; }
 
+    /// <summary>Share of the current folder ("% do pai").</summary>
+    public required string Share { get; init; }
+
     public required string Reclaimable { get; init; }
 
     public required string Files { get; init; }
@@ -169,7 +172,20 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
 
     public string CurrentTitle => Current?.FullPath ?? string.Empty;
 
-    public string CurrentSize => Current is null ? string.Empty : $"{ByteFormatter.Format(Current.ApparentBytes)} · recuperável {ByteFormatter.Format(Current.ReclaimableBytes)} · {ByteFormatter.FormatCount(Current.FileCount)} ficheiros";
+    public string CurrentSize
+    {
+        get
+        {
+            if (Current is null)
+            {
+                return string.Empty;
+            }
+
+            var drive = _service.DriveOf(Current.FullPath);
+            var ofDisk = drive is null ? string.Empty : $" · {ByteFormatter.FormatShare(Current.ApparentBytes, drive.TotalBytes)} de {drive.Root.TrimEnd('\\')}";
+            return $"{ByteFormatter.Format(Current.ApparentBytes)}{ofDisk} · recuperável {ByteFormatter.Format(Current.ReclaimableBytes)} · {ByteFormatter.FormatCount(Current.FileCount)} ficheiros";
+        }
+    }
 
     public void Dispose()
     {
@@ -247,6 +263,7 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
             {
                 Name = child.Name,
                 Size = ByteFormatter.Format(child.ApparentBytes),
+                Share = ByteFormatter.FormatShare(child.ApparentBytes, node.ApparentBytes),
                 Reclaimable = ByteFormatter.Format(child.ReclaimableBytes),
                 Files = ByteFormatter.FormatCount(child.FileCount),
                 Modified = child.LastWriteUtc == DateTime.MinValue ? "—" : child.LastWriteUtc.ToLocalTime().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
@@ -259,7 +276,7 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
                 Node = child,
                 Note = child.IsAccessDenied ? "Acesso negado" : string.Empty,
             });
-            items.Add(new TreemapItem(child.Name, child.ApparentBytes, Palette.Group(group), ByteFormatter.Format(child.ApparentBytes), child));
+            items.Add(new TreemapItem(child.Name, child.ApparentBytes, Palette.Group(group), $"{ByteFormatter.Format(child.ApparentBytes)} · {ByteFormatter.FormatShare(child.ApparentBytes, node.ApparentBytes)}", child));
         }
 
         foreach (var file in node.TopFiles.Take(20))
@@ -269,6 +286,7 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
             {
                 Name = file.Name,
                 Size = ByteFormatter.Format(file.Size),
+                Share = ByteFormatter.FormatShare(file.Size, node.ApparentBytes),
                 Reclaimable = file.LinkCount == 1 ? ByteFormatter.Format(file.Size) : ByteFormatter.Format(0),
                 Files = "—",
                 Modified = file.LastWriteUtc.ToLocalTime().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
@@ -281,7 +299,7 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
             });
             if (file.Size > total / 200)
             {
-                items.Add(new TreemapItem(file.Name, file.Size, Palette.Group(rule?.Group ?? GroupFor(file.FullPath)), ByteFormatter.Format(file.Size), null));
+                items.Add(new TreemapItem(file.Name, file.Size, Palette.Group(rule?.Group ?? GroupFor(file.FullPath)), $"{ByteFormatter.Format(file.Size)} · {ByteFormatter.FormatShare(file.Size, node.ApparentBytes)}", null));
             }
         }
 
@@ -292,6 +310,7 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
             {
                 Name = $"Outros ({ByteFormatter.FormatCount(node.OtherFilesCount + Math.Max(0, node.Children.Count - 50) + Math.Max(0, node.TopFiles.Count - 20))} itens)",
                 Size = ByteFormatter.Format(others),
+                Share = ByteFormatter.FormatShare(others, node.ApparentBytes),
                 Reclaimable = "—",
                 Files = "—",
                 Modified = string.Empty,

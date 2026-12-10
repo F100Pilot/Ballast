@@ -35,6 +35,22 @@ public static class ByteFormatter
 
     public static string FormatCount(long count) => count.ToString("#,0", PtNumbers);
 
-    public static string FormatPercent(double fraction) =>
-        (fraction * 100).ToString(fraction < 0.1 ? "0.0" : "0", PtNumbers) + "\u00A0%";
+    /// <summary>PT-PT percentage: one decimal below 10 %, none above; tiny non-zero shares show as "&lt; 0,1 %".</summary>
+    public static string FormatPercent(double fraction)
+    {
+        if (double.IsNaN(fraction) || fraction <= 0)
+        {
+            return "0\u00A0%";
+        }
+
+        if (fraction < 0.001)
+        {
+            return "<\u00A00,1\u00A0%";
+        }
+
+        return (fraction * 100).ToString(fraction < 0.1 ? "0.0" : "0", PtNumbers) + "\u00A0%";
+    }
+
+    /// <summary>Share of a part in a whole as a percentage; "—" when the whole is unknown.</summary>
+    public static string FormatShare(long part, long whole) => whole <= 0 ? "—" : FormatPercent((double)part / whole);
 }

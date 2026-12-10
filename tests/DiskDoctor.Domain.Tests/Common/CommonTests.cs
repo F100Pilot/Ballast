@@ -86,3 +86,24 @@ public sealed class DriveStatusTests
     public void Low_space_alert_below_ten_percent_on_ready_drives(long total, long free, bool ready, bool expected) =>
         Assert.Equal(expected, new FileSystem.DriveStatus(@"C:\", "x", "NTFS", FileSystem.DriveKind.Fixed, ready, total, free).IsLowOnSpace);
 }
+
+public sealed class PercentFormattingTests
+{
+    [Theory]
+    [InlineData(0.0, "0 %")]
+    [InlineData(-1.0, "0 %")]
+    [InlineData(0.0004, "< 0,1 %")]
+    [InlineData(0.001, "0,1 %")]
+    [InlineData(0.0567, "5,7 %")]
+    [InlineData(0.3449, "34 %")]
+    [InlineData(1.0, "100 %")]
+    public void Formats_percentages_in_pt_pt(double fraction, string expected) =>
+        Assert.Equal(expected, ByteFormatter.FormatPercent(fraction));
+
+    [Fact]
+    public void Share_handles_unknown_totals()
+    {
+        Assert.Equal("25 %", ByteFormatter.FormatShare(250, 1000));
+        Assert.Equal("—", ByteFormatter.FormatShare(250, 0));
+    }
+}

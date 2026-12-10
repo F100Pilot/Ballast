@@ -7,6 +7,7 @@ using DiskDoctor.App.Mvvm;
 using DiskDoctor.App.Services;
 using DiskDoctor.Domain.Cleanup;
 using DiskDoctor.Domain.Common;
+using DiskDoctor.Domain.FileSystem;
 using DiskDoctor.Domain.Rules;
 using DiskDoctor.Domain.Suggestions;
 
@@ -23,7 +24,7 @@ public enum WizardStep
 public sealed record WarningItem(string Text, bool IsSevere);
 
 /// <summary>One suggestion card in step 1. Never preselected (US-10.3).</summary>
-public sealed class SuggestionCardViewModel(Suggestion suggestion, long maxBytes) : ObservableObject
+public sealed class SuggestionCardViewModel(Suggestion suggestion, long maxBytes, DriveStatus? drive = null) : ObservableObject
 {
     private bool _isSelected;
 
@@ -42,6 +43,9 @@ public sealed class SuggestionCardViewModel(Suggestion suggestion, long maxBytes
     public string Estimate => ByteFormatter.Format(Suggestion.EstimatedApparentBytes);
 
     public string Reclaimable => ByteFormatter.Format(Suggestion.EstimatedReclaimableBytes);
+
+    /// <summary>"≈ 1,2 % de C:" — how much of the disk this category gives back.</summary>
+    public string DiskShare => drive is null ? string.Empty : $"≈ {ByteFormatter.FormatShare(Suggestion.EstimatedReclaimableBytes, drive.TotalBytes)} de {drive.Root.TrimEnd('\\')}";
 
     public double ReclaimableFraction => (double)Suggestion.EstimatedReclaimableBytes / Math.Max(1, maxBytes);
 
@@ -525,7 +529,7 @@ public sealed class CleanupViewModel : ObservableObject
         var max = cleanup.Count == 0 ? 1 : cleanup.Max(s => s.EstimatedApparentBytes);
         foreach (var s in cleanup)
         {
-            var card = new SuggestionCardViewModel(s, max);
+            var card = new SuggestionCardViewModel(s, max, s.Locations.Count > 0 ? _service.DriveOf(s.Locations[0]) : null);
             card.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(SuggestionCardViewModel.IsSelected))

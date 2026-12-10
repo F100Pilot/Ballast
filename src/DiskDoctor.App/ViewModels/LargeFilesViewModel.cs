@@ -8,7 +8,7 @@ using DiskDoctor.Domain.Rules;
 
 namespace DiskDoctor.App.ViewModels;
 
-public sealed record LargeFileRow(string Name, string Folder, string Size, string Modified, string Category, string? ClassificationLabel, Brush? ClassificationBrush, string Note, double Fraction);
+public sealed record LargeFileRow(string Name, string Folder, string Size, string DiskShare, string Modified, string Category, string? ClassificationLabel, Brush? ClassificationBrush, string Note, double Fraction);
 
 /// <summary>"Ficheiros grandes" (US-3.1): top 50 files ≥ 1 GiB.</summary>
 public sealed class LargeFilesViewModel : ObservableObject
@@ -45,6 +45,7 @@ public sealed class LargeFilesViewModel : ObservableObject
 
         var files = scan.LargeFiles.Where(f => f.Size >= Threshold).Take(50).ToList();
         var max = files.Count == 0 ? 1 : files[0].Size;
+        var diskTotal = _service.DriveOf(scan.Root.FullPath)?.TotalBytes ?? 0;
         foreach (var f in files)
         {
             var rule = _service.Matcher.Match(f.FullPath, isDirectory: false) ?? (WinPath.GetParent(f.FullPath) is { } dir ? _service.Matcher.MatchForTree(dir) : null);
@@ -53,6 +54,7 @@ public sealed class LargeFilesViewModel : ObservableObject
                 f.Name,
                 WinPath.GetParent(f.FullPath) ?? string.Empty,
                 ByteFormatter.Format(f.Size),
+                ByteFormatter.FormatShare(f.Size, diskTotal),
                 f.LastWriteUtc.ToLocalTime().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
                 rule?.Name ?? "—",
                 rule is null ? null : Palette.ClassificationLabel(rule.Classification),
