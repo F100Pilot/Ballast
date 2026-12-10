@@ -1,8 +1,10 @@
 # Changelog
 
-Formato: [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-PT/).
+Formato: [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/). Versões: `MAJOR.MINOR.PATCH.BUILD`. As três primeiras partes seguem [SemVer](https://semver.org/lang/pt-PT/); BUILD é o número do build de CI.
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-11
 ### Performance
 - Análise com memória limitada: só os ficheiros que entram no top 20 da pasta, ou que são grandes, ficam guardados. Guardam o nome e partilham o caminho da pasta, por isso a memória deixa de crescer com o número de ficheiros.
 - Paralelismo da análise limitado a 2–8 threads; o glob das regras rejeita pelo prefixo literal sem alocar.
@@ -11,7 +13,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/). Versões: 
 - A lista do dry-run é virtualizada, para milhares de itens.
 - O executável é publicado com ReadyToRun, para um arranque mais rápido.
 
+### Fixed
+- Cartões das unidades com texto sobreposto quando há muitas unidades. Os cartões passam a ter largura fixa e a ir para a linha seguinte; o texto encolhe com reticências em vez de se sobrepor (com teste de regressão).
+- Caixa de seleção (ComboBox) com aspeto nativo claro: tem agora um template escuro próprio.
+- Barra de título clara: fica em modo escuro, na cor da app.
+
 ### Added
+- Versão no formato `MAJOR.MINOR.PATCH.BUILD`, em que BUILD é o número do build de CI.
+- O CI apaga automaticamente os runs e artefactos antigos depois de cada build verde na `main`.
 - Instância única da app interativa.
 - Registo local de erros inesperados (`logs/app-errors.jsonl`, com rotação a 1 MB), sem conteúdo de ficheiros.
 

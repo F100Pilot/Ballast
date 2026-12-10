@@ -13,6 +13,8 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
+  # 4th part of the version (MAJOR.MINOR.PATCH.BUILD), read by Directory.Build.props.
+  BuildNumber: ${{ github.run_number }}
 
 jobs:
   linux:
@@ -79,3 +81,33 @@ jobs:
           name: ui-screenshots
           path: artifacts/screenshots
           if-no-files-found: ignore
+
+  cleanup:
+    name: Remove older runs and artifacts
+    # Only after a green build of a new version on main: keeps this run (and its artifacts), deletes older ones.
+    needs: [linux, windows]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Delete older completed runs and their artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          KEEP: ${{ github.run_id }}
+        run: |
+          ids=""
+          page=1
+          while :; do
+            batch=$(gh api "repos/$REPO/actions/runs?status=completed&per_page=100&page=$page" --jq '.workflow_runs[].id')
+            [ -z "$batch" ] && break
+            ids="$ids $batch"
+            page=$((page + 1))
+          done
+          for id in $ids; do
+            if [ "$id" != "$KEEP" ]; then gh api -X DELETE "repos/$REPO/actions/runs/$id" && echo "deleted run $id" || true; fi
+          done
+          for id in $(gh api "repos/$REPO/actions/artifacts?per_page=100" --jq ".artifacts[] | select(.workflow_run.id != $KEEP) | .id"); do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "deleted artifact $id" || true
+          done

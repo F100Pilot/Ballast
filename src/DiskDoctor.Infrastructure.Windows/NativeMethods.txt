@@ -30,3 +30,5 @@ SetFileAttributes
 SetPriorityClass
 GetCurrentProcess
 PROCESS_CREATION_FLAGS
+DwmSetWindowAttribute
+DWMWINDOWATTRIBUTE

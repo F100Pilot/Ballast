@@ -9,7 +9,14 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Deterministic>true</Deterministic>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <Version>0.1.0</Version>
+    <!-- Version format MAJOR.MINOR.PATCH.BUILD (Windows file-version style). BUILD = CI run number (env BuildNumber), 0 locally. -->
+    <VersionPrefix>0.2.0</VersionPrefix>
+    <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
+    <Version>$(VersionPrefix).$(BuildNumber)</Version>
+    <AssemblyVersion>$(Version)</AssemblyVersion>
+    <FileVersion>$(Version)</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Authors>DiskDoctor</Authors>
     <Product>DiskDoctor</Product>
     <NeutralLanguage>pt-PT</NeutralLanguage>

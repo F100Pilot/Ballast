@@ -36,11 +36,11 @@
             <!-- Drive cards -->
             <ItemsControl ItemsSource="{Binding Drives}" Focusable="False">
                 <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                    <ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Command="{Binding SelectCommand}" Margin="0,0,12,0" Padding="0" HorizontalContentAlignment="Stretch"
+                        <Button Command="{Binding SelectCommand}" Width="272" Margin="0,0,12,12" Padding="0" HorizontalContentAlignment="Stretch" ToolTip="{Binding AutomationName}"
                                 AutomationProperties.Name="{Binding AutomationName}" Cursor="Hand" FocusVisualStyle="{StaticResource FocusRing}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
@@ -87,7 +87,7 @@
                                             </TextBlock.Style>
                                         </TextBlock>
                                     </Border>
-                                    <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding Title}" />
+                                    <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding Title}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                                 </DockPanel>
                                 <TextBlock Style="{StaticResource Text.Meta}" Text="{Binding FileSystem}" Margin="0,2,0,12" />
                                 <Grid Height="6" Margin="0,0,0,10" Visibility="{Binding IsReady, Converter={StaticResource VisibleWhen}}">
@@ -106,18 +106,18 @@
                                     </c:BarCell>
                                 </Grid>
                                 <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="0" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" MinWidth="0" /><ColumnDefinition Width="12" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource Text.Meta}" Text="Livre" />
-                                        <TextBlock Style="{StaticResource Text.Base}" FontWeight="SemiBold" Text="{Binding Free}" Typography.NumeralAlignment="Tabular" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Style="{StaticResource Text.Meta}" Text="Usado" />
-                                        <TextBlock Style="{StaticResource Text.Base}" Text="{Binding Used}" Typography.NumeralAlignment="Tabular" />
+                                        <TextBlock Style="{StaticResource Text.Base}" FontWeight="SemiBold" Text="{Binding Free}" Typography.NumeralAlignment="Tabular" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Text.Meta}" Text="Usado" />
+                                        <TextBlock Style="{StaticResource Text.Base}" Text="{Binding Used}" Typography.NumeralAlignment="Tabular" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
                                         <TextBlock Style="{StaticResource Text.Meta}" Text="% livre" />
-                                        <TextBlock Style="{StaticResource Text.Base}" Text="{Binding FreePercent}" Typography.NumeralAlignment="Tabular" />
+                                        <TextBlock Style="{StaticResource Text.Base}" Text="{Binding FreePercent}" Typography.NumeralAlignment="Tabular" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>

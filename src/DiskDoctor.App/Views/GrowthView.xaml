@@ -7,10 +7,10 @@
             <DockPanel Margin="0,0,0,16">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Style="{StaticResource Text.Label}" Text="Comparar" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding Older}" DisplayMemberPath="Label" Width="170" Height="32" VerticalContentAlignment="Center"
+                    <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding Older}" DisplayMemberPath="Label" Width="190" Height="36" VerticalContentAlignment="Center"
                               AutomationProperties.Name="Snapshot mais antigo" />
                     <TextBlock Style="{StaticResource Text.Label}" Text="com" VerticalAlignment="Center" Margin="8,0" />
-                    <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding Newer}" DisplayMemberPath="Label" Width="170" Height="32" VerticalContentAlignment="Center"
+                    <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding Newer}" DisplayMemberPath="Label" Width="190" Height="36" VerticalContentAlignment="Center"
                               AutomationProperties.Name="Snapshot mais recente" />
                 </StackPanel>
                 <StackPanel>

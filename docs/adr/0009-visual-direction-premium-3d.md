@@ -20,4 +20,4 @@ O utilizador pediu um visual premium e futurista, com 3D, cores vivas, transpar�
 ## Consequências
 - ✅ Visual diferenciador, com efeitos que respeitam as preferências de acessibilidade do Windows.
 - ⚠️ Mais trabalho de GPU/CPU com a app aberta (timers de 30 fps). Os timers param quando os elementos não estão visíveis.
-- ⚠️ A `ComboBox` mantém o chrome nativo claro (com texto escuro legível). O template escuro completo fica pendente.
+- ✅ (0.2.0) A `ComboBox` tem template escuro próprio (pílula de vidro e lista em vidro), e a barra de título nativa fica em modo escuro na cor da app (atributos DWM do Windows 11), mantendo os botões nativos e o snap.

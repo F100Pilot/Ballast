@@ -320,7 +320,12 @@ public static class DemoBackend
         [
             new(@"C:\", "Windows", "NTFS", DriveKind.Fixed, true, DiskTotal, fs.FreeBytes(DiskTotal)),
             new(@"D:\", "Dados", "NTFS", DriveKind.Fixed, true, 1863L * GB, 911L * GB),
-            new(@"E:\", string.Empty, string.Empty, DriveKind.Optical, false, 0, 0),
+            new(@"E:\", "MSFS2024", "NTFS", DriveKind.Fixed, true, 932L * GB, 606L * GB),
+            new(@"F:\", "Community", "NTFS", DriveKind.Fixed, true, 466L * GB, 227L * GB),
+            new(@"H:\", "Backup Fotos", "NTFS", DriveKind.Fixed, true, 931L * GB, 753L * GB),
+            new(@"I:\", "Projetos", "NTFS", DriveKind.Fixed, true, 74L * GB, (long)(7.3 * GB)),
+            new(@"K:\", "Backup Sistema", "NTFS", DriveKind.Removable, true, 931L * GB, 575L * GB),
+            new(@"Z:\", string.Empty, string.Empty, DriveKind.Optical, false, 0, 0),
         ];
 
         public long? GetFreeBytes(string path) => path.StartsWith('C') || path.StartsWith('c') ? fs.FreeBytes(DiskTotal) : 911L * GB;

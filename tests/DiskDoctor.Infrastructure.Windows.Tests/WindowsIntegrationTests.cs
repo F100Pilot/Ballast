@@ -268,3 +268,12 @@ public sealed class WindowsIntegrationTests : IDisposable
         public void Append(ActionLogEntry entry) => Entries.Add(entry);
     }
 }
+
+public sealed class DarkTitleBarTests
+{
+    [Theory]
+    [InlineData(0x0B0D12u, 0x120D0Bu)]
+    [InlineData(0xF2F4F8u, 0xF8F4F2u)]
+    [InlineData(0xFF0000u, 0x0000FFu)]
+    public void Converts_rgb_to_colorref(uint rgb, uint colorRef) => Assert.Equal(colorRef, DarkTitleBar.ToColorRef(rgb));
+}
