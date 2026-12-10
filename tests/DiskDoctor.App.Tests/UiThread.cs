@@ -39,7 +39,6 @@ internal static class UiThread
         var thread = new Thread(() =>
         {
             dispatcher = Dispatcher.CurrentDispatcher;
-            Application.ResourceAssembly = typeof(App).Assembly;
             var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             app.InitializeComponent();
             PresentationTraceSources.Refresh();
