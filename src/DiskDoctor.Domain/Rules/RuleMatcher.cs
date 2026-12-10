@@ -6,6 +6,7 @@ namespace DiskDoctor.Domain.Rules;
 public sealed class RuleMatcher
 {
     private readonly List<(Rule Rule, GlobPattern Pattern)> _compiled = [];
+    private readonly Dictionary<string, List<GlobPattern>> _excludes = new(StringComparer.Ordinal);
 
     public RuleMatcher(RuleSet rules, ISystemEnvironment environment)
     {
@@ -21,8 +22,18 @@ public sealed class RuleMatcher
                     _compiled.Add((rule, new GlobPattern(expanded)));
                 }
             }
+
+            _excludes[rule.Id] = rule.Exclude
+                .Select(e => EnvironmentExpander.Expand(e, environment))
+                .OfType<string>()
+                .Select(e => new GlobPattern(e))
+                .ToList();
         }
     }
+
+    /// <summary>True when the path is excluded by the rule's exclude list.</summary>
+    public bool IsExcluded(Rule rule, string normalizedPath) =>
+        _excludes.TryGetValue(rule.Id, out var patterns) && patterns.Any(p => p.IsMatch(normalizedPath));
 
     /// <summary>Expanded (env-resolved) patterns of a rule; unresolved variables are dropped.</summary>
     public IReadOnlyList<GlobPattern> PatternsOf(Rule rule) =>
@@ -30,7 +41,7 @@ public sealed class RuleMatcher
 
     /// <summary>Best rule whose pattern matches the path itself, honoring the rule's target kind.</summary>
     public Rule? Match(string normalizedPath, bool isDirectory) =>
-        Best(_compiled.Where(c => TargetAccepts(c.Rule.Target, isDirectory) && c.Pattern.IsMatch(normalizedPath)));
+        Best(_compiled.Where(c => TargetAccepts(c.Rule.Target, isDirectory) && c.Pattern.IsMatch(normalizedPath) && !IsExcluded(c.Rule, normalizedPath)));
 
     /// <summary>
     /// Rule for a directory in the size tree: an exact match, or the rule whose items live directly in it

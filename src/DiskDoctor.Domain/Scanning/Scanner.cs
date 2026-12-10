@@ -85,7 +85,10 @@ public sealed class Scanner
 
         RollUp(rootNode);
         var largeFiles = context.LargeFiles.OrderByDescending(f => f.Size).ToList();
-        return new ScanResult(rootNode, largeFiles, started, _time.GetUtcNow().UtcDateTime, status);
+        return new ScanResult(rootNode, largeFiles, started, _time.GetUtcNow().UtcDateTime, status)
+        {
+            DuplicateHardlinkBytes = Interlocked.Read(ref context.DuplicateHardlinkBytes),
+        };
     }
 
     private void ProcessDirectory(ScanNode node, ScanContext context, Action<ScanNode> enqueue, CancellationToken ct)
@@ -135,17 +138,14 @@ public sealed class Scanner
 
                 var identity = _identity.TryGet(fullPath);
                 var linkCount = identity?.LinkCount ?? 0;
-                var countApparent = true;
-                if (identity is { LinkCount: > 1 } id)
+                if (identity is { LinkCount: > 1 } id && !context.SeenHardlinks.TryAdd((id.VolumeSerial, id.FileId), 0))
                 {
-                    // Count each physical file once in the apparent total.
-                    countApparent = context.SeenHardlinks.TryAdd((id.VolumeSerial, id.FileId), 0);
+                    // Second name of a physical file already seen: folders still show it (deterministic),
+                    // but the scan total counts each physical file once (US-2.4).
+                    Interlocked.Add(ref context.DuplicateHardlinkBytes, entry.Length);
                 }
 
-                if (countApparent)
-                {
-                    ownApparent += entry.Length;
-                }
+                ownApparent += entry.Length;
 
                 if (identity is null)
                 {
@@ -281,5 +281,9 @@ public sealed class Scanner
         public ConcurrentDictionary<(ulong Volume, UInt128 FileId), byte> SeenHardlinks { get; } = new();
 
         public ConcurrentBag<FileItem> LargeFiles { get; } = [];
+
+#pragma warning disable CA1051 // field required for Interlocked
+        public long DuplicateHardlinkBytes;
+#pragma warning restore CA1051
     }
 }

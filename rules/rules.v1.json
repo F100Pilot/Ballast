@@ -171,7 +171,7 @@
       "explanation": "Perfis em C:\\Users sem atividade há mais de 180 dias.",
       "regeneration": "Não é regenerável.",
       "advice": "Remove perfis em Definições > Contas > Outros utilizadores, ou em Propriedades do Sistema > Perfis de Utilizador (requer admin). A app não remove perfis.",
-      "locate": { "paths": ["C:\\Users\\*"] },
+      "locate": { "paths": ["C:\\Users\\*"], "exclude": ["%USERPROFILE%", "C:\\Users\\Default", "C:\\Users\\Default User", "C:\\Users\\Public", "C:\\Users\\All Users"] },
       "target": "entries",
       "minAgeHours": 4320,
       "cleanup": { "method": "none" }

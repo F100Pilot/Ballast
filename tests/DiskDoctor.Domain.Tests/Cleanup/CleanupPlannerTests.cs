@@ -50,7 +50,7 @@ public sealed class CleanupPlannerTests
         var plan = await _bed.Planner.PlanAsync(CleanupTestBed.Rule("dev.pip.cache"), Ct);
 
         Assert.Equal(CleanupMethod.Recycle, plan.Method);
-        Assert.Equal(["wheels", "http"], plan.Items.Select(i => Common.WinPath.GetName(i.Path)));
+        Assert.Equal(["wheels", "http"], plan.Items.Select(i => Domain.Common.WinPath.GetName(i.Path)));
         Assert.Equal(100, plan.TotalApparentBytes);
         Assert.True(plan.HasWarning(PlanWarningKind.ToolMissing));
     }

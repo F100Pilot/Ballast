@@ -128,7 +128,10 @@ public sealed class ScannerTests
 
         var result = await Scan(fs);
 
-        Assert.Equal(4000, result.Root.ApparentBytes);
+        Assert.Equal(4000, result.TotalApparentBytes);
+        Assert.Equal(4000, result.DuplicateHardlinkBytes);
+        Assert.Equal(4000, result.Find(@"C:\root\a")!.ApparentBytes); // each folder shows its own content
+        Assert.Equal(4000, result.Find(@"C:\root\b")!.ApparentBytes);
         Assert.Equal(0, result.Root.ReclaimableBytes);
         Assert.Equal(2, result.Root.FileCount);
     }

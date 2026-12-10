@@ -162,6 +162,7 @@ public static partial class RuleLoader
             MinAgeHours = r.MinAgeHours ?? 0,
             Paths = paths,
             LocateCommandId = r.Locate?.CommandId,
+            Exclude = r.Locate?.Exclude ?? [],
             Target = target!.Value,
             Method = method!.Value,
             CleanupCommandId = r.Cleanup?.CommandId,
@@ -260,6 +261,9 @@ public static partial class RuleLoader
 
         [System.Text.Json.Serialization.JsonPropertyName("paths")]
         public List<string>? Paths { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("exclude")]
+        public List<string>? Exclude { get; set; }
     }
 
     private sealed class CleanupDto

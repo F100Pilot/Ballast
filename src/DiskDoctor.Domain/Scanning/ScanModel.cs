@@ -66,6 +66,12 @@ public sealed record ScanResult(
 {
     public bool IsComplete => Status == ScanStatus.Completed;
 
+    /// <summary>Bytes of extra names of hardlinked files seen more than once inside the scan.</summary>
+    public long DuplicateHardlinkBytes { get; init; }
+
+    /// <summary>Apparent size of the scan with each physical file counted once (US-2.4).</summary>
+    public long TotalApparentBytes => Root.ApparentBytes - DuplicateHardlinkBytes;
+
     /// <summary>Finds a node by normalized path (case-insensitive), or null.</summary>
     public ScanNode? Find(string normalizedPath)
     {

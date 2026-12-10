@@ -36,6 +36,24 @@ public sealed class GlobPattern
     public bool IsMatch(string normalizedPath)
     {
         var pathSegments = normalizedPath.TrimEnd('\\').Split('\\', StringSplitOptions.RemoveEmptyEntries);
+        if (!HasRecursiveWildcard)
+        {
+            if (pathSegments.Length != _segments.Length)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < _segments.Length; i++)
+            {
+                if (!SegmentMatches(_segments[i], pathSegments[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         return Match(0, pathSegments, 0, new Dictionary<(int, int), bool>());
     }
 

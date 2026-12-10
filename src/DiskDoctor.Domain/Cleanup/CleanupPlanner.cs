@@ -159,6 +159,11 @@ public sealed class CleanupPlanner
 
         var found = new List<(string, FsEntry)>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var excludes = rule.Exclude
+            .Select(e => EnvironmentExpander.Expand(e, _environment))
+            .OfType<string>()
+            .Select(e => new GlobPattern(e))
+            .ToList();
         foreach (var pattern in rule.Paths)
         {
             var expanded = EnvironmentExpander.Expand(pattern, _environment);
@@ -170,6 +175,11 @@ public sealed class CleanupPlanner
             foreach (var match in PathExpander.Expand(expanded, _reader))
             {
                 if (rule.Target == TargetKind.Directory && !match.Entry.IsDirectory)
+                {
+                    continue;
+                }
+
+                if (excludes.Any(e => e.IsMatch(match.Path)))
                 {
                     continue;
                 }

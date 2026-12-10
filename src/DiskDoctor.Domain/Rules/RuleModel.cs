@@ -71,6 +71,9 @@ public sealed record Rule
 
     public string? LocateCommandId { get; init; }
 
+    /// <summary>Paths (env-expanded globs) never considered by this rule, e.g. the Public profile.</summary>
+    public IReadOnlyList<string> Exclude { get; init; } = [];
+
     public required TargetKind Target { get; init; }
 
     public required CleanupMethod Method { get; init; }
