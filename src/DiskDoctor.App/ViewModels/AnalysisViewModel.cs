@@ -198,7 +198,7 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
             }
 
             var suggestions = await Task.Run(() => _service.Suggest(result)).ConfigureAwait(true);
-            _service.SaveSnapshot(result);
+            await Task.Run(() => _service.SaveSnapshot(result)).ConfigureAwait(true);
             _session.Publish(result, suggestions);
             Current = result.Root;
             StatusText = $"Concluída em {_clock.Elapsed:mm\\:ss}. Snapshot guardado.";

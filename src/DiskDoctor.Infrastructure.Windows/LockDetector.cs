@@ -19,6 +19,7 @@ namespace DiskDoctor.Infrastructure.Windows;
 public sealed class Win32LockDetector : ILockDetector
 {
     public const int MaxRegisteredFiles = 5000;
+    public const int MaxVisitedEntries = 200_000;
     private const int RegisterBatch = 500;
     private static readonly TimeSpan RecentWindow = TimeSpan.FromMinutes(10);
     private static readonly string[] ModuleExtensions = [".exe", ".dll", ".pyd", ".node", ".lock"];
@@ -123,7 +124,8 @@ public sealed class Win32LockDetector : ILockDetector
             }
         }
 
-        while (stack.Count > 0 && files.Count < MaxRegisteredFiles)
+        var visited = 0;
+        while (stack.Count > 0 && files.Count < MaxRegisteredFiles && visited < MaxVisitedEntries)
         {
             ct.ThrowIfCancellationRequested();
             var dir = stack.Pop();
@@ -139,6 +141,7 @@ public sealed class Win32LockDetector : ILockDetector
 
             foreach (var child in children)
             {
+                visited++;
                 if (child.IsLink || child.IsCloudOnly)
                 {
                     continue;

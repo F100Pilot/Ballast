@@ -96,7 +96,7 @@ public sealed class OverviewViewModel : ObservableObject
                     d.IsSelected = d == value;
                 }
 
-                BuildComposition();
+                _ = BuildCompositionAsync();
             }
         }
     }
@@ -160,20 +160,27 @@ public sealed class OverviewViewModel : ObservableObject
         UpdateKpis();
     }
 
-    private void BuildComposition()
+    /// <summary>The breakdown walks the whole tree, so it runs off the UI thread.</summary>
+    public async Task BuildCompositionAsync()
     {
-        Legend.Clear();
         var drive = Selected?.Drive;
         if (drive is null || !drive.IsReady)
         {
+            Legend.Clear();
             Segments = [];
             return;
         }
 
         var scan = _session.LastScan;
         IReadOnlyList<(UsageGroup Group, long Bytes)> slices = scan is not null && WinPath.AreSame(scan.Root.FullPath, drive.Root)
-            ? _service.Breakdown(scan, drive).Select(s => (s.Group, s.Bytes)).ToList()
+            ? await Task.Run(() => _service.Breakdown(scan, drive).Select(s => (s.Group, s.Bytes)).ToList()).ConfigureAwait(true)
             : [(UsageGroup.Unaccounted, drive.UsedBytes), (UsageGroup.Free, drive.FreeBytes)];
+        if (Selected?.Drive != drive)
+        {
+            return; // selection changed meanwhile
+        }
+
+        Legend.Clear();
         CompositionNote = scan is not null && WinPath.AreSame(scan.Root.FullPath, drive.Root)
             ? "Composição da última análise. \"Não contabilizado\" inclui pontos de restauro, metadados NTFS e pastas sem acesso."
             : "Ainda sem análise desta unidade: só usado e livre.";

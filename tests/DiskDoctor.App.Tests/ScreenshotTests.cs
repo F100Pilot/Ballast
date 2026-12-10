@@ -27,6 +27,7 @@ public sealed class ScreenshotTests
     {
         var main = new MainViewModel(new DiskDoctorService(DemoBackend.Create()));
         await main.Analysis.ScanAsync(@"C:\");
+        await main.Overview.BuildCompositionAsync();
         main.Analysis.Current = main.Analysis.Current!.Children.First(c => c.Name == "Users").Children.First(c => c.Name == "paulo");
         var shell = new ShellView { DataContext = main };
 
