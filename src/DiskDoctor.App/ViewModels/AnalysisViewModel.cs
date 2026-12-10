@@ -66,6 +66,12 @@ public sealed class TreeRowViewModel : ObservableObject
     public string Note { get; init; } = string.Empty;
 }
 
+/// <summary>An analysable root in the picker: drive (with its name and free space) or a chosen folder.</summary>
+public sealed record RootOption(string Path, string Title, string Detail)
+{
+    public override string ToString() => Title;
+}
+
 public enum ColorMode
 {
     Type,
@@ -85,6 +91,7 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
     private ScanProgress? _progress;
     private Stopwatch? _clock;
     private string _root = @"C:\";
+    private RootOption? _selectedRoot;
     private bool _isScanning;
     private string _progressText = string.Empty;
     private string _currentPath = string.Empty;
@@ -106,7 +113,9 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
         CancelCommand = new RelayCommand(() => _cts?.Cancel(), () => IsScanning);
         OpenCommand = new RelayCommand(p => { if (p is ScanNode n) { Current = n; } }, p => p is ScanNode);
         UpCommand = new RelayCommand(() => Current = Current?.Parent, () => Current?.Parent is not null);
-        Roots = [.. service.GetDrives().Where(d => d.IsReady).Select(d => d.Root)];
+        Roots = [.. service.GetDrives().Where(d => d.IsReady).Select(ToOption)];
+        _selectedRoot = Roots.FirstOrDefault(r => WinPath.AreSame(r.Path, _root)) ?? Roots.FirstOrDefault();
+        PickFolderCommand = new RelayCommand(PickFolder, () => !IsScanning);
         session.ScanCompleted += (_, _) => Current ??= session.LastScan?.Root;
         if (session.LastScan is { } last)
         {
@@ -114,7 +123,28 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
         }
     }
 
-    public ObservableCollection<string> Roots { get; }
+    public ObservableCollection<RootOption> Roots { get; }
+
+    public ICommand PickFolderCommand { get; }
+
+    /// <summary>Folder chooser; replaceable in tests. Returns null when cancelled.</summary>
+    public Func<string?> FolderPicker { get; set; } = () =>
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Escolher pasta para analisar" };
+        return dialog.ShowDialog() == true ? dialog.FolderName : null;
+    };
+
+    public RootOption? SelectedRoot
+    {
+        get => _selectedRoot;
+        set
+        {
+            if (Set(ref _selectedRoot, value) && value is not null)
+            {
+                Root = value.Path;
+            }
+        }
+    }
 
     public ObservableCollection<TreeRowViewModel> Rows { get; } = [];
 
@@ -159,7 +189,44 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
     public string Root
     {
         get => _root;
-        set => Set(ref _root, value);
+        set
+        {
+            if (Set(ref _root, value))
+            {
+                // Keep the picker in sync when the root is set from elsewhere (e.g. "Analisar unidade" in Discos).
+                var match = Roots.FirstOrDefault(r => WinPath.AreSame(r.Path, value));
+                if (match is not null && !ReferenceEquals(match, _selectedRoot))
+                {
+                    _selectedRoot = match;
+                    OnPropertyChanged(nameof(SelectedRoot));
+                }
+            }
+        }
+    }
+
+    private static RootOption ToOption(DiskDoctor.Domain.FileSystem.DriveStatus d)
+    {
+        var letter = d.Root.TrimEnd('\\');
+        var title = string.IsNullOrWhiteSpace(d.Label) ? letter : $"{letter}  {d.Label}";
+        return new RootOption(d.Root, title, $"{ByteFormatter.Format(d.FreeBytes)} livres de {ByteFormatter.Format(d.TotalBytes)}");
+    }
+
+    private void PickFolder()
+    {
+        var folder = FolderPicker();
+        if (string.IsNullOrWhiteSpace(folder))
+        {
+            return;
+        }
+
+        var option = Roots.FirstOrDefault(r => WinPath.AreSame(r.Path, folder))
+            ?? new RootOption(folder, WinPath.GetName(folder), folder);
+        if (!Roots.Contains(option))
+        {
+            Roots.Add(option);
+        }
+
+        SelectedRoot = option;
     }
 
     public bool IsScanning

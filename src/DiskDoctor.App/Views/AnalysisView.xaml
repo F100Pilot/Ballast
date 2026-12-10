@@ -16,8 +16,20 @@
 
         <DockPanel Margin="0,0,0,16">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <ComboBox ItemsSource="{Binding Roots}" Text="{Binding Root, UpdateSourceTrigger=PropertyChanged}" IsEditable="True" Width="220" Height="36"
-                          VerticalContentAlignment="Center" Margin="0,0,8,0" AutomationProperties.Name="Unidade ou pasta a analisar" />
+                <ComboBox ItemsSource="{Binding Roots}" SelectedItem="{Binding SelectedRoot}" Width="320" Height="36" Margin="0,0,8,0"
+                          AutomationProperties.Name="Unidade ou pasta a analisar">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Margin="12,0,0,0" Style="{StaticResource Text.Meta}" Text="{Binding Detail}" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="170" />
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Style="{StaticResource Button.Secondary}" Command="{Binding PickFolderCommand}" Margin="0,0,8,0" Content="Escolher pasta…"
+                        ToolTip="Analisar uma pasta em vez de uma unidade inteira" />
                 <Button Style="{StaticResource Button.Secondary}" Command="{Binding CancelCommand}" Margin="0,0,8,0" ToolTip="Esc"
                         Visibility="{Binding IsScanning, Converter={StaticResource VisibleWhen}}">
                     <StackPanel Orientation="Horizontal">
