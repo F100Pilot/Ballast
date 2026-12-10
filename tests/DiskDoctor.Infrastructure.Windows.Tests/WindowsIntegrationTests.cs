@@ -24,6 +24,7 @@ public sealed class WindowsIntegrationTests : IDisposable
             try
             {
                 p.Kill(entireProcessTree: true);
+                p.WaitForExit(10_000); // Kill is asynchronous: wait until the handles are released
             }
             catch (InvalidOperationException)
             {
@@ -34,7 +35,14 @@ public sealed class WindowsIntegrationTests : IDisposable
 
         // Never use Directory.EnumerateDirectories(AllDirectories) here: it follows junctions (a loop, or
         // C:\Windows via the "innocent" link). The app's own permanent delete never follows reparse points.
-        var outcome = new ShellRecycler(new Win32DirectoryReader()).DeletePermanently(_root);
+        var recycler = new ShellRecycler(new Win32DirectoryReader());
+        var outcome = recycler.DeletePermanently(_root);
+        for (var attempt = 0; attempt < 10 && !outcome.Succeeded; attempt++)
+        {
+            Thread.Sleep(200);
+            outcome = recycler.DeletePermanently(_root);
+        }
+
         Assert.True(outcome.Succeeded, outcome.Message);
     }
 
