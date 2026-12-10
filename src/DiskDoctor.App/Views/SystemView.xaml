@@ -1,0 +1,48 @@
+<UserControl x:Class="DiskDoctor.App.Views.SystemView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="32,28,32,32">
+            <TextBlock Style="{StaticResource Text.Title}" Text="Sistema" />
+            <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,4,0,16"
+                       Text="Itens grandes que a app não apaga. Aqui só há sugestões: tu decides se e como as aplicas." />
+            <Border Style="{StaticResource Callout}" Margin="0,0,0,16">
+                <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconShield}" Stroke="{StaticResource AccentBrush}" />
+                    <TextBlock Margin="10,0,0,0" Style="{StaticResource Text.Base}" TextWrapping="Wrap" MaxWidth="900"
+                               Text="A medição do WinSxS (DISM) e dos pontos de restauro (vssadmin) exige admin e está planeada (US-8.1). A app corre sempre sem admin." />
+                </StackPanel>
+            </Border>
+            <TextBlock Style="{StaticResource Text.Secondary}" Text="Analisa uma unidade para ver sugestões." Visibility="{Binding HasAdvice, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+            <ItemsControl ItemsSource="{Binding Advice}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="140" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding Title}" />
+                                        <Border Margin="10,0,0,0" CornerRadius="3" BorderThickness="1" Padding="6,1" BorderBrush="{Binding ClassificationBrush}" VerticalAlignment="Center">
+                                            <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{Binding ClassificationBrush}" Text="{Binding ClassificationLabel}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Margin="0,6,0,0" Style="{StaticResource Text.Secondary}" Text="{Binding Explanation}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{StaticResource AccentBrush}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                                        <TextBlock Style="{StaticResource Text.Base}" TextWrapping="Wrap" MaxWidth="820" Text="{Binding Advice}" />
+                                    </StackPanel>
+                                    <TextBlock Margin="24,6,0,0" Style="{StaticResource Text.Mono}" Foreground="{StaticResource TextTertiaryBrush}" Text="{Binding Locations}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Style="{StaticResource Text.Figure}" FontSize="24" HorizontalAlignment="Right" Text="{Binding Size}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

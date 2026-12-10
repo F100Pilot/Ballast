@@ -1,0 +1,83 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- Design tokens: docs/ui-design.md §2. Neutral "paper & graphite" palette with one petrol accent. -->
+    <Color x:Key="BgColor">#F4F3F1</Color>
+    <Color x:Key="SurfaceColor">#FFFFFF</Color>
+    <Color x:Key="SurfaceAltColor">#FAF9F7</Color>
+    <Color x:Key="BorderColor">#E2DFDA</Color>
+    <Color x:Key="BorderStrongColor">#CFCBC4</Color>
+    <Color x:Key="TextPrimaryColor">#1D1C1A</Color>
+    <Color x:Key="TextSecondaryColor">#5C5852</Color>
+    <Color x:Key="TextTertiaryColor">#6B675F</Color>
+    <Color x:Key="AccentColor">#1F5C66</Color>
+    <Color x:Key="AccentHoverColor">#184A52</Color>
+    <Color x:Key="AccentSubtleColor">#E3EEEF</Color>
+    <Color x:Key="DangerColor">#A3372A</Color>
+    <Color x:Key="DangerSubtleColor">#F6E6E3</Color>
+    <Color x:Key="SafeColor">#2E6B47</Color>
+    <Color x:Key="ReviewColor">#8A5A0B</Color>
+    <Color x:Key="ReviewSubtleColor">#F5EDDD</Color>
+    <Color x:Key="ProtectedColor">#4F5A63</Color>
+
+    <!-- Usage groups (charts) -->
+    <Color x:Key="GroupSystemColor">#4F5A63</Color>
+    <Color x:Key="GroupAppsColor">#8C7B5E</Color>
+    <Color x:Key="GroupPersonalColor">#3F6E9A</Color>
+    <Color x:Key="GroupDevCacheColor">#C27C2C</Color>
+    <Color x:Key="GroupTempColor">#A3503C</Color>
+    <Color x:Key="GroupVmColor">#6E5A7E</Color>
+    <Color x:Key="GroupOtherColor">#A9A39A</Color>
+    <Color x:Key="GroupUnaccountedColor">#C9C4BC</Color>
+    <Color x:Key="GroupFreeColor">#E9E6E1</Color>
+
+    <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="{StaticResource SurfaceAltColor}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="{StaticResource BorderStrongColor}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="{StaticResource TextTertiaryColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}" />
+    <SolidColorBrush x:Key="AccentSubtleBrush" Color="{StaticResource AccentSubtleColor}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+    <SolidColorBrush x:Key="DangerSubtleBrush" Color="{StaticResource DangerSubtleColor}" />
+    <SolidColorBrush x:Key="SafeBrush" Color="{StaticResource SafeColor}" />
+    <SolidColorBrush x:Key="ReviewBrush" Color="{StaticResource ReviewColor}" />
+    <SolidColorBrush x:Key="ReviewSubtleBrush" Color="{StaticResource ReviewSubtleColor}" />
+    <SolidColorBrush x:Key="ProtectedBrush" Color="{StaticResource ProtectedColor}" />
+
+    <SolidColorBrush x:Key="GroupPersonalBrush" Color="{StaticResource GroupPersonalColor}" />
+    <SolidColorBrush x:Key="GroupTempBrush" Color="{StaticResource GroupTempColor}" />
+
+    <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
+    <sys:Double x:Key="FontMeta">12</sys:Double>
+    <sys:Double x:Key="FontBody">13</sys:Double>
+    <sys:Double x:Key="FontSubtitle">15</sys:Double>
+    <sys:Double x:Key="FontTitle">20</sys:Double>
+    <sys:Double x:Key="FontFigure">30</sys:Double>
+    <CornerRadius x:Key="Radius">4</CornerRadius>
+
+    <!-- Line icons (24x24 grid, stroked). Drawn here so no icon font is required. -->
+    <Geometry x:Key="IconDrives">M3,6 L21,6 L21,18 L3,18 Z M3,12 L21,12 M17,9 L17.01,9 M17,15 L17.01,15</Geometry>
+    <Geometry x:Key="IconTree">M4,4 L10,4 L10,9 L4,9 Z M14,15 L20,15 L20,20 L14,20 Z M14,6 L20,6 L20,11 L14,11 Z M7,9 L7,17.5 L14,17.5 M7,8.5 L14,8.5</Geometry>
+    <Geometry x:Key="IconFolder">M3,6 L9,6 L11,8.5 L21,8.5 L21,19 L3,19 Z</Geometry>
+    <Geometry x:Key="IconFile">M6,3 L14,3 L19,8 L19,21 L6,21 Z M14,3 L14,8 L19,8</Geometry>
+    <Geometry x:Key="IconTrend">M3,20 L21,20 M4,16 L9,11 L13,14 L20,6 M15,6 L20,6 L20,11</Geometry>
+    <Geometry x:Key="IconClean">M5,7 L19,7 M9,7 L9,4 L15,4 L15,7 M7,7 L8,20 L16,20 L17,7 M10.5,11 L10.5,16 M13.5,11 L13.5,16</Geometry>
+    <Geometry x:Key="IconShield">M12,3 L19,6 L19,11 C19,16 15.5,19.5 12,21 C8.5,19.5 5,16 5,11 L5,6 Z M9,12 L11.5,14.5 L15.5,9.5</Geometry>
+    <Geometry x:Key="IconReport">M5,3 L19,3 L19,21 L5,21 Z M8,8 L16,8 M8,12 L16,12 M8,16 L13,16</Geometry>
+    <Geometry x:Key="IconLock">M6,11 L18,11 L18,20 L6,20 Z M8.5,11 L8.5,8 C8.5,5.8 10,4.5 12,4.5 C14,4.5 15.5,5.8 15.5,8 L15.5,11</Geometry>
+    <Geometry x:Key="IconEye">M2.5,12 C5,7.5 8.5,5.5 12,5.5 C15.5,5.5 19,7.5 21.5,12 C19,16.5 15.5,18.5 12,18.5 C8.5,18.5 5,16.5 2.5,12 Z M12,9.5 C13.4,9.5 14.5,10.6 14.5,12 C14.5,13.4 13.4,14.5 12,14.5 C10.6,14.5 9.5,13.4 9.5,12 C9.5,10.6 10.6,9.5 12,9.5 Z</Geometry>
+    <Geometry x:Key="IconCheck">M5,12.5 L10,17.5 L19,7</Geometry>
+    <Geometry x:Key="IconWarning">M12,3.5 L21.5,20 L2.5,20 Z M12,10 L12,14 M12,17 L12,17.01</Geometry>
+    <Geometry x:Key="IconInfo">M12,3 C17,3 21,7 21,12 C21,17 17,21 12,21 C7,21 3,17 3,12 C3,7 7,3 12,3 Z M12,11 L12,16.5 M12,7.5 L12,7.51</Geometry>
+    <Geometry x:Key="IconChevronRight">M9,5 L16,12 L9,19</Geometry>
+    <Geometry x:Key="IconUp">M5,15 L12,8 L19,15</Geometry>
+    <Geometry x:Key="IconPlay">M7,5 L19,12 L7,19 Z</Geometry>
+    <Geometry x:Key="IconStop">M6,6 L18,6 L18,18 L6,18 Z</Geometry>
+</ResourceDictionary>

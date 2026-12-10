@@ -1,6 +1,6 @@
 # ADR-0004 — Deteção de processos que bloqueiam uma pasta
 
-- Estado: **Proposto** (validar com o spike S2)
+- Estado: **Aceite** (2026-12-10) (validar com o spike S2)
 
 ## Contexto
 O `uv cache clean` falhou por causa de processos ativos (`uvx blender-mcp`, `uv run`). É preciso mostrar o PID, o nome, a command line e o processo pai **antes** de limpar, e nunca forçar.

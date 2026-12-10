@@ -1,6 +1,6 @@
 # ADR-0007 — Elevação a pedido com processo auxiliar
 
-- Estado: **Proposto**
+- Estado: **Aceite** (2026-12-10)
 
 ## Contexto
 `vssadmin list shadowstorage` e `DISM /Online /Cleanup-Image /AnalyzeComponentStore` exigem admin. A app tem de correr sem admin por defeito (NFR-1).

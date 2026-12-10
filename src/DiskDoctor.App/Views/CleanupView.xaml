@@ -1,0 +1,569 @@
+<UserControl x:Class="DiskDoctor.App.Views.CleanupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:DiskDoctor.App.Charts">
+    <UserControl.Resources>
+        <DataTemplate x:Key="WarningTemplate">
+            <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                <Path Width="13" Height="13" VerticalAlignment="Top" Margin="0,2,8,0">
+                    <Path.Style>
+                        <Style TargetType="Path" BasedOn="{StaticResource Icon}">
+                            <Setter Property="Data" Value="{StaticResource IconInfo}" />
+                            <Setter Property="Stroke" Value="{StaticResource TextTertiaryBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSevere}" Value="True">
+                                    <Setter Property="Data" Value="{StaticResource IconWarning}" />
+                                    <Setter Property="Stroke" Value="{StaticResource ReviewBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Path.Style>
+                </Path>
+                <TextBlock Style="{StaticResource Text.Secondary}" FontSize="12" Text="{Binding Text}" MaxWidth="760" />
+            </StackPanel>
+        </DataTemplate>
+        <Style x:Key="Chip" TargetType="Border">
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="32,28,32,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,16">
+            <TextBlock Style="{StaticResource Text.Title}" Text="Limpeza" />
+            <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,4,0,0"
+                       Text="Escolhe categorias, revê a lista exata e confirma cada uma. Nada é selecionado nem apagado automaticamente." />
+        </StackPanel>
+
+        <!-- Stepper -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,16" AutomationProperties.Name="{Binding Step, StringFormat=Passo atual: {0}}">
+            <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Margin="0,0,24,0">
+                    <Grid Width="24" Height="24">
+                        <Ellipse x:Name="Ring0" StrokeThickness="1.5">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Stroke" Value="{StaticResource BorderStrongBrush}" />
+                                    <Setter Property="Fill" Value="{StaticResource SurfaceBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=0}" Value="current">
+                                            <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                            <Setter Property="Fill" Value="{StaticResource AccentBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=0}" Value="done">
+                                            <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                            <Setter Property="Fill" Value="{StaticResource AccentSubtleBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Text="1">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource TextTertiaryBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=0}" Value="current">
+                                            <Setter Property="Foreground" Value="White" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=0}" Value="done">
+                                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="Escolher">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+                                <Setter Property="Foreground" Value="{StaticResource TextTertiaryBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=0}" Value="current">
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Border Width="40" Height="1" Background="{StaticResource BorderStrongBrush}" Margin="16,0,0,0" VerticalAlignment="Center" Visibility="Visible" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,24,0">
+                    <Grid Width="24" Height="24">
+                        <Ellipse x:Name="Ring1" StrokeThickness="1.5">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Stroke" Value="{StaticResource BorderStrongBrush}" />
+                                    <Setter Property="Fill" Value="{StaticResource SurfaceBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=1}" Value="current">
+                                            <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                            <Setter Property="Fill" Value="{StaticResource AccentBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=1}" Value="done">
+                                            <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                            <Setter Property="Fill" Value="{StaticResource AccentSubtleBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Text="2">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource TextTertiaryBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=1}" Value="current">
+                                            <Setter Property="Foreground" Value="White" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=1}" Value="done">
+                                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="Rever (dry-run)">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+                                <Setter Property="Foreground" Value="{StaticResource TextTertiaryBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=1}" Value="current">
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Border Width="40" Height="1" Background="{StaticResource BorderStrongBrush}" Margin="16,0,0,0" VerticalAlignment="Center" Visibility="Visible" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,24,0">
+                    <Grid Width="24" Height="24">
+                        <Ellipse x:Name="Ring2" StrokeThickness="1.5">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Stroke" Value="{StaticResource BorderStrongBrush}" />
+                                    <Setter Property="Fill" Value="{StaticResource SurfaceBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=2}" Value="current">
+                                            <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                            <Setter Property="Fill" Value="{StaticResource AccentBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=2}" Value="done">
+                                            <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                            <Setter Property="Fill" Value="{StaticResource AccentSubtleBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Text="3">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource TextTertiaryBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=2}" Value="current">
+                                            <Setter Property="Foreground" Value="White" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=2}" Value="done">
+                                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="Confirmar">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+                                <Setter Property="Foreground" Value="{StaticResource TextTertiaryBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=2}" Value="current">
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Border Width="40" Height="1" Background="{StaticResource BorderStrongBrush}" Margin="16,0,0,0" VerticalAlignment="Center" Visibility="Visible" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,24,0">
+                    <Grid Width="24" Height="24">
+                        <Ellipse x:Name="Ring3" StrokeThickness="1.5">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Stroke" Value="{StaticResource BorderStrongBrush}" />
+                                    <Setter Property="Fill" Value="{StaticResource SurfaceBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=3}" Value="current">
+                                            <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                            <Setter Property="Fill" Value="{StaticResource AccentBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=3}" Value="done">
+                                            <Setter Property="Stroke" Value="{StaticResource AccentBrush}" />
+                                            <Setter Property="Fill" Value="{StaticResource AccentSubtleBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Text="4">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource TextTertiaryBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=3}" Value="current">
+                                            <Setter Property="Foreground" Value="White" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=3}" Value="done">
+                                            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="Resultado">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Base}">
+                                <Setter Property="Foreground" Value="{StaticResource TextTertiaryBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StepIndex, Converter={StaticResource StepState}, ConverterParameter=3}" Value="current">
+                                        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Border Width="40" Height="1" Background="{StaticResource BorderStrongBrush}" Margin="16,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- STEP 1: choose -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Choose}">
+            <StackPanel Margin="0,0,0,16">
+                <Border Style="{StaticResource Callout}" Visibility="{Binding HasScan, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}">
+                    <TextBlock Style="{StaticResource Text.Base}" Text="Ainda não há análise. Vai a Análise (Ctrl+2) e analisa uma unidade: as sugestões aparecem aqui." />
+                </Border>
+                <ItemsControl ItemsSource="{Binding Cards}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,10" Padding="16,14" CornerRadius="{StaticResource Radius}" BorderThickness="1">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                                <Setter Property="Background" Value="#FBFDFD" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="220" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding AutomationName}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding Name}" />
+                                                <Border Style="{StaticResource Chip}" Margin="10,0,0,0" BorderBrush="{Binding ClassificationBrush}">
+                                                    <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{Binding ClassificationBrush}" Text="{Binding ClassificationLabel}" />
+                                                </Border>
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <Grid Margin="24,10,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="110" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Style="{StaticResource Text.Label}" Text="O que é" Margin="0,0,0,4" />
+                                            <TextBlock Grid.Column="1" Style="{StaticResource Text.Base}" TextWrapping="Wrap" Text="{Binding Rule.Explanation}" Margin="0,0,0,4" />
+                                            <TextBlock Grid.Row="1" Style="{StaticResource Text.Label}" Text="Como volta" Margin="0,0,0,4" />
+                                            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Text.Base}" TextWrapping="Wrap" Text="{Binding Regeneration}" Margin="0,0,0,4" />
+                                            <TextBlock Grid.Row="2" Style="{StaticResource Text.Label}" Text="Método" />
+                                            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Text.Base}" Text="{Binding Method}" />
+                                        </Grid>
+                                        <ItemsControl Margin="24,8,0,0" ItemsSource="{Binding Warnings}" ItemTemplate="{StaticResource WarningTemplate}" Focusable="False" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Text.Meta}" Text="Recuperável (estimativa)" HorizontalAlignment="Right" />
+                                        <TextBlock Style="{StaticResource Text.Figure}" FontSize="24" Text="{Binding Reclaimable}" HorizontalAlignment="Right" />
+                                        <TextBlock Style="{StaticResource Text.Meta}" HorizontalAlignment="Right" Text="{Binding Estimate, StringFormat=de {0} ocupados}" />
+                                        <c:BarCell Margin="0,10,0,0" Height="8" Fraction="{Binding ReclaimableFraction}" SecondaryFraction="{Binding SharedFraction}" Fill="{Binding GroupBrush}"
+                                                   ToolTip="Sólido: recuperável. Claro: partilhado por hardlinks." />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Style="{StaticResource Text.Meta}" Margin="0,4,0,0" Visibility="{Binding Advice.Count, Converter={StaticResource VisibleWhen}}"
+                           Text="{Binding Advice.Count, StringFormat='Há {0} itens grandes que a app não apaga (pagefile, VHDX, .ost…): vê as sugestões em Sistema (Ctrl+6).'}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- STEP 2: review (dry-run) -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Review}">
+            <ItemsControl ItemsSource="{Binding Categories}" Focusable="False" Margin="0,0,0,16">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource Button.Ghost}" Content="Selecionar todos" Command="{Binding SelectAllSafeCommand}"
+                                                Visibility="{Binding IsSafe, Converter={StaticResource VisibleWhen}}" ToolTip="Itens recentes ou com mais de 10 GB ficam sempre para seleção individual." />
+                                        <Button Style="{StaticResource Button.Ghost}" Content="Limpar seleção" Command="{Binding SelectNoneCommand}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding Title}" />
+                                        <Border Style="{StaticResource Chip}" Margin="10,0,0,0" BorderBrush="{Binding ClassificationBrush}">
+                                            <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{Binding ClassificationBrush}" Text="{Binding ClassificationLabel}" />
+                                        </Border>
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" Text="{Binding MethodText}" />
+                                <TextBlock Style="{StaticResource Text.Mono}" Foreground="{StaticResource TextTertiaryBrush}" Text="{Binding ExecutablePath}"
+                                           Visibility="{Binding ExecutablePath, Converter={StaticResource VisibleWhen}}" />
+                                <ItemsControl Margin="0,6,0,8" ItemsSource="{Binding Warnings}" ItemTemplate="{StaticResource WarningTemplate}" Focusable="False" />
+                                <Border Style="{StaticResource Divider}" />
+                                <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="140" />
+                                                    <ColumnDefinition Width="84" />
+                                                    <ColumnDefinition Width="100" />
+                                                    <ColumnDefinition Width="90" />
+                                                </Grid.ColumnDefinitions>
+                                                <CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Path}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Style="{StaticResource Text.Meta}" Text="{Binding Folder}" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </CheckBox>
+                                                <TextBlock Grid.Column="1" Style="{StaticResource Text.Meta}" Foreground="{StaticResource ReviewBrush}" FontWeight="SemiBold" Text="{Binding Badges}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="2" Style="{StaticResource Text.Number}" FontWeight="SemiBold" Text="{Binding Size}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="3" Style="{StaticResource Text.Number}" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Reclaimable, StringFormat=liberta {0}}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="4" Style="{StaticResource Text.Meta}" Text="{Binding Modified}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Expander Margin="0,10,0,0" Visibility="{Binding Excluded.Count, Converter={StaticResource VisibleWhen}}"
+                                          Header="{Binding Excluded.Count}" HeaderStringFormat="{}{0} itens excluídos pelas regras de segurança">
+                                    <ItemsControl ItemsSource="{Binding Excluded}" Margin="24,6,0,0" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Style="{StaticResource Text.Meta}" Margin="0,2,0,0">
+                                                    <Run Text="{Binding Path, Mode=OneWay}" /> — <Run Text="{Binding Reason, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Expander>
+                                <TextBlock Margin="0,10,0,0" Style="{StaticResource Text.Base}" FontWeight="SemiBold" Text="{Binding SelectionSummary}" Typography.NumeralAlignment="Tabular" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- STEP 3: confirm, per category -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Confirm}">
+            <ItemsControl ItemsSource="{Binding ConfirmCategories}" Focusable="False" Margin="0,0,0,16">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Base}" FontWeight="SemiBold" Text="{Binding ResultText}" VerticalAlignment="Center"
+                                               AutomationProperties.LiveSetting="Assertive" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding Title}" />
+                                        <Border Style="{StaticResource Chip}" Margin="10,0,0,0" BorderBrush="{Binding ClassificationBrush}">
+                                            <TextBlock FontSize="10" FontWeight="SemiBold" Foreground="{Binding ClassificationBrush}" Text="{Binding ClassificationLabel}" />
+                                        </Border>
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Base}" Text="{Binding SelectionSummary}" Typography.NumeralAlignment="Tabular" />
+                                <TextBlock Margin="0,2,0,0" Style="{StaticResource Text.Secondary}" Text="{Binding MethodText}" />
+                                <TextBlock Margin="0,2,0,12" Style="{StaticResource Text.Secondary}" Text="{Binding DestinationText}" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12" Visibility="{Binding CanBePermanent, Converter={StaticResource VisibleWhen}}">
+                                    <RadioButton Style="{StaticResource Option}" Content="Mover para a Reciclagem (recomendado)" IsChecked="True" Margin="0,0,24,0" />
+                                    <RadioButton Style="{StaticResource Option}" Content="Eliminar permanentemente" IsChecked="{Binding Permanent}" />
+                                </StackPanel>
+
+                                <Border Background="{StaticResource DangerSubtleBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1" CornerRadius="{StaticResource Radius}"
+                                        Padding="12,10" Margin="0,0,0,12" Visibility="{Binding Permanent, Converter={StaticResource VisibleWhen}}">
+                                    <StackPanel>
+                                        <TextBlock Foreground="{StaticResource DangerBrush}" FontWeight="SemiBold" Text="Eliminação permanente: estes itens não vão para a Reciclagem." />
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <TextBlock Style="{StaticResource Text.Base}" Text="Para confirmar, escreve ELIMINAR:" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                            <TextBox Width="160" Text="{Binding TypedConfirmation, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Escreve ELIMINAR para confirmar a eliminação permanente" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" IsDefault="False" Command="{Binding ExecuteCommand}" MinWidth="220"
+                                            AutomationProperties.Name="{Binding ExecuteLabel}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource Button.Primary}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Permanent}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <TextBlock Foreground="White" Text="{Binding ExecuteLabel}" />
+                                    </Button>
+                                    <CheckBox IsChecked="{Binding Acknowledged}" VerticalAlignment="Center"
+                                              Content="Revi a lista e percebo o que vai acontecer." />
+                                </DockPanel>
+
+                                <!-- Blocked: processes using the target -->
+                                <Border Margin="0,14,0,0" Background="{StaticResource ReviewSubtleBrush}" BorderBrush="{StaticResource ReviewBrush}" BorderThickness="1"
+                                        CornerRadius="{StaticResource Radius}" Padding="14,12" Visibility="{Binding IsBlocked, Converter={StaticResource VisibleWhen}}">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Style="{StaticResource Icon}" Data="{StaticResource IconLock}" Stroke="{StaticResource ReviewBrush}" />
+                                            <TextBlock Margin="8,0,0,0" FontWeight="SemiBold" Foreground="{StaticResource ReviewBrush}" Text="Em uso. Nada foi apagado." />
+                                        </StackPanel>
+                                        <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,4,0,10" FontSize="12"
+                                                   Text="Fecha estes programas e tenta de novo. Também podes terminar um processo de cada vez; a app nunca o faz sozinha nem usa --force." />
+                                        <ItemsControl ItemsSource="{Binding Lockers}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="{StaticResource Radius}" Padding="12,8" Margin="0,0,0,6">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="70" />
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <StackPanel>
+                                                                <TextBlock Style="{StaticResource Text.Meta}" Text="PID" />
+                                                                <TextBlock Style="{StaticResource Text.Mono}" FontSize="13" FontWeight="SemiBold" Text="{Binding Pid}" />
+                                                            </StackPanel>
+                                                            <StackPanel Grid.Column="1">
+                                                                <TextBlock>
+                                                                    <Run FontWeight="SemiBold" Text="{Binding Name, Mode=OneWay}" />
+                                                                    <Run Foreground="{StaticResource TextTertiaryBrush}" Text="{Binding Reason, Mode=OneWay, StringFormat=· {0}}" />
+                                                                    <Run Foreground="{StaticResource TextTertiaryBrush}" Text="{Binding LaunchedBy, Mode=OneWay, StringFormat=· lançado por {0}}" />
+                                                                </TextBlock>
+                                                                <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding CommandLine}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                                <TextBlock Style="{StaticResource Text.Meta}" Text="{Binding ExecutablePath}" TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Style="{StaticResource Text.Meta}" FontWeight="SemiBold" Text="{Binding State}" Visibility="{Binding State, Converter={StaticResource VisibleWhen}}" />
+                                                            </StackPanel>
+                                                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                                <Button Style="{StaticResource Button.Secondary}" Content="Terminar…" Command="{Binding AskTerminateCommand}"
+                                                                        Visibility="{Binding IsConfirming, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+                                                                <StackPanel Orientation="Horizontal" Visibility="{Binding IsConfirming, Converter={StaticResource VisibleWhen}}">
+                                                                    <Button Style="{StaticResource Button.Ghost}" Content="Cancelar" Command="{Binding CancelTerminateCommand}" Margin="0,0,6,0" />
+                                                                    <Button Style="{StaticResource Button.Danger}" Command="{Binding ConfirmTerminateCommand}">
+                                                                        <TextBlock Foreground="White" Text="{Binding Pid, StringFormat=Terminar PID {0}}" />
+                                                                    </Button>
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- STEP 4: result -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Result}">
+            <StackPanel>
+                <Border Style="{StaticResource Card}" Padding="20">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Icon}" Data="{StaticResource IconCheck}" Stroke="{StaticResource SafeBrush}" Width="20" Height="20" />
+                            <TextBlock Margin="10,0,0,0" Style="{StaticResource Text.Subtitle}" Text="Limpeza terminada" />
+                        </StackPanel>
+                        <TextBlock Margin="0,8,0,12" Style="{StaticResource Text.Secondary}" Text="{Binding ResultSummary}" />
+                        <ItemsControl ItemsSource="{Binding Categories}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,6" Visibility="{Binding ResultText, Converter={StaticResource VisibleWhen}}">
+                                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Base}" Text="{Binding ResultText}" />
+                                        <TextBlock Style="{StaticResource Text.Base}" FontWeight="SemiBold" Text="{Binding Title}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Margin="0,12,0,0" Style="{StaticResource Text.Meta}" TextWrapping="Wrap"
+                                   Text="Os itens reciclados continuam a ocupar disco até esvaziares a Reciclagem; até lá podes restaurá-los." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Action bar -->
+        <Border Grid.Row="3" Margin="-32,0" Padding="32,12" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Style="{StaticResource Button.Secondary}" Content="Voltar" Command="{Binding BackCommand}" IsCancel="True" Margin="0,0,8,0" ToolTip="Esc" />
+                    <Button Style="{StaticResource Button.Primary}" Command="{Binding PreviewCommand}" IsDefault="False"
+                            Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Choose}">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource Icon}" Data="{StaticResource IconEye}" Stroke="White" />
+                            <TextBlock Margin="8,0,0,0" Foreground="White" Text="Pré-visualizar (dry-run)" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Button.Primary}" Command="{Binding ToConfirmCommand}" IsDefault="False"
+                            Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Review}">
+                        <TextBlock Foreground="White" Text="Continuar para confirmação" />
+                    </Button>
+                    <Button Style="{StaticResource Button.Secondary}" Command="{Binding FinishCommand}" Content="Ver resumo"
+                            Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Confirm}" />
+                    <Button Style="{StaticResource Button.Secondary}" Command="{Binding StartOverCommand}" Content="Nova limpeza"
+                            Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Result}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource Text.Secondary}" Text="{Binding SelectionSummary}"
+                               Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Choose}" />
+                    <TextBlock Style="{StaticResource Text.Secondary}" Margin="12,0,0,0" Text="{Binding BusyText}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

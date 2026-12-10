@@ -1,6 +1,6 @@
 # ADR-0006 — Persistência em SQLite sem ORM
 
-- Estado: **Proposto**
+- Estado: **Aceite** (2026-12-10)
 
 ## Contexto
 Snapshots históricos (dezenas a centenas de milhares de linhas por snapshot), consultas de diff e um gráfico. Um único utilizador e um único processo escritor (a UI ou o modo headless, nunca os dois ao mesmo tempo).
@@ -11,7 +11,7 @@ Snapshots históricos (dezenas a centenas de milhares de linhas por snapshot), c
 3. Ficheiros JSON por snapshot: os diffs e o gráfico ficam mais lentos e não há consultas.
 
 ## Decisão
-Opção 1. Modelo em `architecture.md` §5. Migrações SQL embutidas, aplicadas por `PRAGMA user_version` numa transação. `journal_mode=WAL`. Inserção em massa numa transação com comandos preparados. Todas as queries são parametrizadas. Um lock de ficheiro evita que dois processos (UI + headless agendado) escrevam ao mesmo tempo: o segundo espera ou desiste com uma mensagem.
+Opção 1. Modelo em `architecture.md` §5. Migrações SQL embutidas, aplicadas por `PRAGMA user_version` numa transação. `journal_mode=WAL`. Inserção em massa numa transação com comandos preparados. Todas as queries são parametrizadas. Escritas concorrentes (UI + tarefa agendada em modo headless) são serializadas pelo SQLite: `journal_mode=WAL` + `busy_timeout=5000`. *Implementação: o lock de ficheiro adicional proposto inicialmente não foi necessário (ver REVIEW L3).*
 
 ## Consequências
 - ✅ Testável em Linux (o SQLite é multiplataforma).

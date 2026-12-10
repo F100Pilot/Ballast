@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>DiskDoctor.App</RootNamespace>
+    <AssemblyName>DiskDoctor</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <!-- Single-file distribution (ADR-0001). Only applies when a RID is given: dotnet publish -r win-x64 -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DiskDoctor.Domain\DiskDoctor.Domain.csproj" />
+    <ProjectReference Include="..\DiskDoctor.Persistence\DiskDoctor.Persistence.csproj" />
+    <ProjectReference Include="..\DiskDoctor.Infrastructure.Windows\DiskDoctor.Infrastructure.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DiskDoctor.App.Tests" />
+  </ItemGroup>
+</Project>

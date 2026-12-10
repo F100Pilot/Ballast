@@ -158,6 +158,24 @@ Notação: **US-x.y**. Os critérios marcados **[CRÍTICO]** são os quatro crit
 - *Given* um snapshot (e opcionalmente outro para comparar), *When* exporto, *Then* obtenho um `.html` autocontido (sem recursos externos) e um `.txt` com: estado dos discos, top pastas, ficheiros grandes, crescimento, categorias detetadas e recomendações.
 - O HTML escapa todos os caminhos (nomes de ficheiros podem conter `<`, `&`, etc.).
 
+### Épico 10 — UI/UX profissional e anti-acidente (acrescentado em 2026-12-10)
+
+Especificação: [`ui-design.md`](ui-design.md).
+
+**US-10.1** Gráficos do conteúdo dos discos.
+- *Given* uma análise concluída, *When* abro "Discos", *Then* vejo um donut de composição (por grupo + livre) e um mapa de ocupação em blocos (40 × 12), em que cada bloco representa 1/480 do volume e a soma dos blocos por grupo difere no máximo 1 bloco da proporção exata.
+- *Given* "Análise", *Then* vejo um treemap squarified do nó atual, em que a área de cada retângulo é proporcional ao tamanho (erro ≤ 1%), e clicar desce um nível.
+- *Then* cada gráfico tem uma alternativa em tabela e um nome de UI Automation.
+
+**US-10.2** Sugestões fundamentadas antes de apagar.
+- *Given* uma análise concluída, *Then* vejo as sugestões ordenadas por espaço recuperável real, cada uma com: o que é, porquê, como volta a ser gerado, método e avisos (hardlinks, recente, ferramenta em falta, admin, item > 10 GB).
+
+**US-10.3** Não é possível apagar sem querer.
+- *Given* o ecrã de limpeza, *Then* nenhuma categoria vem pré-selecionada.
+- *Given* uma categoria REVER no passo "Rever", *Then* todos os itens vêm desmarcados e os itens modificados há menos de 7 dias ficam excluídos.
+- *Given* o passo "Confirmar", *Then* o botão de executar só fica ativo 3 s depois de eu marcar "Revi a lista", nunca é o botão por defeito, e `Esc` cancela.
+- *Given* "Eliminar permanentemente", *Then* tenho de escrever `ELIMINAR` para ativar o botão.
+
 ## 5. Requisitos não funcionais
 
 | ID | Requisito | Verificação |
@@ -189,7 +207,7 @@ Notação: **US-x.y**. Os critérios marcados **[CRÍTICO]** são os quatro crit
 
 | Prioridade | Itens |
 |---|---|
-| **Must** (MVP) | US-1.1, US-2.1–2.5, US-3.1, US-4.1, US-4.2, US-5.1, US-5.2 (SAFE + PROTECTED + REVIEW de Downloads/.ost/Android), US-6.1–6.6, US-7.1, US-7.2, NFR-1…10 |
+| **Must** (MVP) | US-1.1, US-2.1–2.5, US-3.1, US-4.1, US-4.2, US-5.1, US-5.2 (SAFE + PROTECTED + REVIEW de Downloads/.ost/Android), US-6.1–6.6, US-7.1, US-7.2, US-10.1–10.3, NFR-1…10 |
 | **Should** | US-4.3 (gráfico), US-4.4 (agendamento), US-9.1 (relatório), US-5.3 (arquivos extraídos), regra de perfis antigos |
 | **Could** | US-8.1/8.2 (itens de sistema), tamanho alocado em disco (compressão/sparse) para além do tamanho lógico, tema escuro |
 | **Won't (agora)** | Tudo o que está em §6 |

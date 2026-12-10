@@ -1,6 +1,6 @@
 # ADR-0008 — Agendamento semanal via schtasks.exe
 
-- Estado: **Proposto** (validar com o spike S4)
+- Estado: **Aceite** (2026-12-10) (validar com o spike S4)
 
 ## Opções
 1. **`schtasks.exe`** (incluído no Windows), com argumentos via `ArgumentList` e sem shell.

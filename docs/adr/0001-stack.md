@@ -1,6 +1,6 @@
 # ADR-0001 — Stack: .NET 10 (LTS) + WPF, publicado como single-file
 
-- Estado: **Proposto**
+- Estado: **Aceite** (2026-12-10)
 - Data: 2026-12-10
 
 ## Contexto
