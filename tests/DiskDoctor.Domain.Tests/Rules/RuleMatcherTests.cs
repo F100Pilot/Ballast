@@ -68,3 +68,21 @@ public sealed class RuleMatcherTests
         Assert.Null(glob.ContainerPath);
     }
 }
+
+public sealed class GlobFastPathTests
+{
+    [Theory]
+    [InlineData(@"C:\Windows", @"C:\Windows", true)]
+    [InlineData(@"C:\Windows", @"c:\WINDOWS", true)]
+    [InlineData(@"C:\Windows", @"C:\Windows\System32", false)]
+    [InlineData(@"C:\Windows", @"C:\WindowsApps", false)]
+    [InlineData(@"C:\Win", @"C:\Windows", false)]
+    [InlineData(@"C:\", @"C:\", true)]
+    [InlineData(@"C:\Users\*", @"C:\Users\paulo", true)]
+    [InlineData(@"C:\Users\*", @"D:\Users\paulo", false)]
+    [InlineData(@"C:\Users\*", @"C:\UsersX\paulo", false)]
+    [InlineData(@"?:\pagefile.sys", @"D:\pagefile.sys", true)]
+    [InlineData(@"**\*.vhdx", @"E:\vm\disk.VHDX", true)]
+    public void Literal_prefix_fast_path_gives_the_same_answers(string pattern, string path, bool expected) =>
+        Assert.Equal(expected, new GlobPattern(pattern).IsMatch(path));
+}

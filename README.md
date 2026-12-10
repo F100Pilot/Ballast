@@ -63,6 +63,12 @@ Ficam todos em `%LOCALAPPDATA%\DiskDoctor\`. Podes mudar a pasta com a variável
 | `rules.local.json` | *(opcional)* Regras próprias, que se juntam às embutidas. Se forem inválidas, são ignoradas por inteiro. |
 | `reports\` | Relatórios HTML/TXT exportados. |
 
+## Desempenho e consumo
+- **Memória da análise**: limitada pelo número de pastas, não de ficheiros.
+- **Paralelismo**: limitado (2–8 threads), para o PC continuar fluido durante a análise.
+- **Análise agendada**: corre em modo de fundo do Windows (prioridade baixa de CPU e disco).
+- **Animações**: a 24 fps, param quando a janela não está em foco ou está minimizada, e desligam por completo com "Mostrar animações" desativado nas definições do Windows.
+
 ## Segurança (resumo)
 - **Deny-list compilada** (Windows, Program Files, pagefile, raízes de perfis, …), aplicada ao caminho pedido **e** ao caminho real (junctions resolvidos) imediatamente antes de cada ação.
 - **Comandos externos só por id**, de uma allow-list no código, sem shell. Flags que contornam locks (`uv cache clean --force`) não existem na allow-list.

@@ -31,6 +31,13 @@ Um ficheiro com `FILE_ATTRIBUTE_OFFLINE` (0x1000) ou `FILE_ATTRIBUTE_RECALL_ON_D
 - Progresso: contadores atómicos lidos pela UI a cada 250 ms (sem inundar o dispatcher).
 - Cancelamento: `CancellationToken` verificado em cada diretório e a cada 1000 ficheiros.
 
+### 6. Eficiência (2026-12-10)
+- **Memória**: cada ficheiro guardado (top N por pasta ou ficheiro grande) guarda só o **nome** e uma referência ao caminho da pasta, que é partilhado e não copiado. Só ficam em memória os ficheiros que entram no top N ou que são grandes. O top N por pasta baixou de 50 para **20** (o que a UI mostra).
+  - Memória: O(pastas × 20), não O(ficheiros). O teste com 100 000 ficheiros confirma o limite e os totais exatos.
+- **Paralelismo** limitado a 2–8 workers: acima disso um SSD quase não ganha e o sistema fica menos fluido.
+- **Regras**: o glob rejeita primeiro pelo prefixo literal, sem alocações, porque é chamado para cada pasta × cada regra.
+- **Análise agendada**: corre em *background processing mode* do Windows (`PROCESS_MODE_BACKGROUND_BEGIN`), com prioridade baixa de CPU, I/O e memória.
+
 ## Meta de performance
 - Meta: **500 GB em < 5 min**, com a cache do sistema de ficheiros fria, num SSD NVMe, em Windows 11 24H2+.
 - **Não é possível verificar esta meta no ambiente atual** (Linux). O spike S1, num Windows real, mede: (a) só a enumeração; (b) a enumeração + o número de links. Resultados e hardware são registados aqui.

@@ -12,6 +12,8 @@
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- Precompiled code: faster cold start, less JIT work on the user's machine. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
     <DebugType>embedded</DebugType>
   </PropertyGroup>
   <ItemGroup>

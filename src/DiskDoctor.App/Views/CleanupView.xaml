@@ -352,7 +352,18 @@
                                            Visibility="{Binding ExecutablePath, Converter={StaticResource VisibleWhen}}" />
                                 <ItemsControl Margin="0,6,0,8" ItemsSource="{Binding Warnings}" ItemTemplate="{StaticResource WarningTemplate}" Focusable="False" />
                                 <Border Style="{StaticResource Divider}" />
-                                <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                                <ItemsControl ItemsSource="{Binding Items}" Focusable="False" MaxHeight="420"
+                                              VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
+                                    <ItemsControl.Template>
+                                        <ControlTemplate TargetType="ItemsControl">
+                                            <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                                <ItemsPresenter />
+                                            </ScrollViewer>
+                                        </ControlTemplate>
+                                    </ItemsControl.Template>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Grid Margin="0,6,0,0">

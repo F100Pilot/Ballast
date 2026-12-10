@@ -19,13 +19,18 @@ public sealed class AuroraBackground : AnimatedElement
         (0.92, 0.95, 700, 520, Color.FromArgb(0x47, 0xFF, 0x6A, 0x2B), 4.2),
     ];
 
+    private const int ColorSteps = 12;
+    private const int AlphaSteps = 12;
+    private static readonly Dictionary<(Color From, Color To, int C, int A, double Max), SolidColorBrush> BrushCache = [];
+    private static readonly SolidColorBrush BaseBrush = Frozen(new SolidColorBrush(Base));
+
     public AuroraBackground() => IsHitTestVisible = false;
 
     protected override void OnRender(DrawingContext drawingContext)
     {
         var w = ActualWidth;
         var h = ActualHeight;
-        drawingContext.DrawRectangle(new SolidColorBrush(Base), null, new Rect(0, 0, w, h));
+        drawingContext.DrawRectangle(BaseBrush, null, new Rect(0, 0, w, h));
         if (!Motion.Decorations || w <= 0 || h <= 0)
         {
             return;
@@ -36,13 +41,51 @@ public sealed class AuroraBackground : AnimatedElement
         {
             var drift = Math.Sin((t / 4.5) + g.Phase);
             var scale = 1 + (0.08 * drift);
-            var brush = new RadialGradientBrush(g.C, Color.FromArgb(0, g.C.R, g.C.G, g.C.B));
+            var brush = GlowBrush(g.C);
             var center = new Point((g.X * w) + (drift * 24), (g.Y * h) - (drift * 18));
             drawingContext.DrawEllipse(brush, null, center, g.W / 2 * scale, g.H / 2 * scale);
         }
 
         DrawFloor(drawingContext, w, h, t, spacing: 1.0, speed: 0.55, from: Color.FromRgb(0x5E, 0xEA, 0xD4), to: Color.FromRgb(0x6F, 0x8B, 0xFF), maxAlpha: 0.75, size: 1.3);
         DrawFloor(drawingContext, w, h, t, spacing: 2.0, speed: 0.3, from: Color.FromRgb(0xB1, 0x5C, 0xFF), to: Color.FromRgb(0xFF, 0x7A, 0xC8), maxAlpha: 0.55, size: 1.7);
+    }
+
+    private static readonly Dictionary<Color, RadialGradientBrush> GlowCache = [];
+
+    private static RadialGradientBrush GlowBrush(Color c)
+    {
+        if (!GlowCache.TryGetValue(c, out var brush))
+        {
+            brush = new RadialGradientBrush(c, Color.FromArgb(0, c.R, c.G, c.B));
+            brush.Freeze();
+            GlowCache[c] = brush;
+        }
+
+        return brush;
+    }
+
+    private static SolidColorBrush DotBrush(Color from, Color to, int colorStep, int alphaStep, double maxAlpha)
+    {
+        var key = (from, to, colorStep, alphaStep, maxAlpha);
+        if (!BrushCache.TryGetValue(key, out var brush))
+        {
+            var u = (double)colorStep / (ColorSteps - 1);
+            var a = maxAlpha * alphaStep / (AlphaSteps - 1);
+            brush = Frozen(new SolidColorBrush(Color.FromArgb(
+                (byte)(a * 255),
+                (byte)(from.R + ((to.R - from.R) * u)),
+                (byte)(from.G + ((to.G - from.G) * u)),
+                (byte)(from.B + ((to.B - from.B) * u)))));
+            BrushCache[key] = brush;
+        }
+
+        return brush;
+    }
+
+    private static SolidColorBrush Frozen(SolidColorBrush brush)
+    {
+        brush.Freeze();
+        return brush;
     }
 
     private static void DrawFloor(DrawingContext dc, double w, double h, double t, double spacing, double speed, Color from, Color to, double maxAlpha, double size)
@@ -75,13 +118,15 @@ public sealed class AuroraBackground : AnimatedElement
                     continue;
                 }
 
-                var u = (x + 14) / 28;
-                var c = Color.FromArgb(
-                    (byte)(alpha * 255),
-                    (byte)(from.R + ((to.R - from.R) * u)),
-                    (byte)(from.G + ((to.G - from.G) * u)),
-                    (byte)(from.B + ((to.B - from.B) * u)));
-                dc.DrawEllipse(new SolidColorBrush(c), null, new Point(sx, y), r, r);
+                // Quantised colour/alpha -> a small cache of frozen brushes (no allocations per dot per frame).
+                var colorStep = (int)Math.Round((x + 14) / 28 * (ColorSteps - 1));
+                var alphaStep = (int)Math.Round(alpha / maxAlpha * (AlphaSteps - 1));
+                if (alphaStep <= 0)
+                {
+                    continue;
+                }
+
+                dc.DrawEllipse(DotBrush(from, to, colorStep, alphaStep, maxAlpha), null, new Point(sx, y), r, r);
             }
         }
     }

@@ -108,8 +108,6 @@ public sealed class Scanner
         {
             foreach (var entry in _reader.Enumerate(node.FullPath))
             {
-                var fullPath = WinPath.Combine(node.FullPath, entry.Name);
-
                 if (entry.IsLink)
                 {
                     links++;
@@ -125,7 +123,7 @@ public sealed class Scanner
                 {
                     if (node.Depth + 1 <= context.Options.MaxDepth)
                     {
-                        children.Add(node.AddChild(fullPath, entry.LastWriteUtc));
+                        children.Add(node.AddChild(WinPath.Combine(node.FullPath, entry.Name), entry.LastWriteUtc));
                     }
 
                     continue;
@@ -137,7 +135,7 @@ public sealed class Scanner
                     continue;
                 }
 
-                var identity = _identity.TryGet(fullPath);
+                var identity = _identity.TryGet(WinPath.Combine(node.FullPath, entry.Name));
                 var linkCount = identity?.LinkCount ?? 0;
                 if (identity is { LinkCount: > 1 } id && !context.SeenHardlinks.TryAdd((id.VolumeSerial, id.FileId), 0))
                 {
@@ -158,27 +156,38 @@ public sealed class Scanner
                 }
 
                 ownCount++;
-                var item = new FileItem(fullPath, entry.Length, entry.LastWriteUtc, linkCount);
-                if (entry.Length >= context.Options.LargeFileCollectionThreshold)
+                var isLarge = entry.Length >= context.Options.LargeFileCollectionThreshold;
+                var entersTop = topLimit > 0 && (top.Count < topLimit || (top.TryPeek(out _, out var smallest) && entry.Length > smallest));
+                if (isLarge || entersTop)
                 {
-                    context.LargeFiles.Add(item);
-                }
+                    // Allocate only for files that are kept (top N of the directory or globally large).
+                    var item = new FileItem(node.FullPath, entry.Name, entry.Length, entry.LastWriteUtc, linkCount);
+                    if (isLarge)
+                    {
+                        context.LargeFiles.Add(item);
+                    }
 
-                if (top.Count < topLimit)
-                {
-                    top.Enqueue(item, item.Size);
-                }
-                else if (topLimit > 0 && top.TryPeek(out _, out var smallest) && item.Size > smallest)
-                {
-                    var evicted = top.Dequeue();
-                    otherCount++;
-                    otherBytes += evicted.Size;
-                    top.Enqueue(item, item.Size);
+                    if (entersTop)
+                    {
+                        if (top.Count >= topLimit)
+                        {
+                            var evicted = top.Dequeue();
+                            otherCount++;
+                            otherBytes += evicted.Size;
+                        }
+
+                        top.Enqueue(item, item.Size);
+                    }
+                    else
+                    {
+                        otherCount++;
+                        otherBytes += entry.Length;
+                    }
                 }
                 else
                 {
                     otherCount++;
-                    otherBytes += item.Size;
+                    otherBytes += entry.Length;
                 }
 
                 pendingFiles++;

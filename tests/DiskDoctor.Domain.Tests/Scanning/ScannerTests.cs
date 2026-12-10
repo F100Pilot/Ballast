@@ -247,3 +247,53 @@ public sealed class ScannerTests
         await Assert.ThrowsAsync<ArgumentException>(() => new Scanner(fs, fs, _time).ScanAsync(@"relative\path", new ScanOptions(), null, Ct));
     }
 }
+
+[Trait("NFR", "Efficiency")]
+public sealed class ScannerEfficiencyTests
+{
+    /// <summary>Generates a wide tree on the fly (no per-call scans like the general fake), for volume tests.</summary>
+    private sealed class SyntheticTree(int dirs, int filesPerDir) : IDirectoryReader, IFileIdentityProvider
+    {
+        public IEnumerable<FsEntry> Enumerate(string directoryPath)
+        {
+            if (directoryPath == @"C:\big")
+            {
+                return Enumerable.Range(0, dirs).Select(d => new FsEntry($"d{d}", FileAttributeBits.Directory, 0, DateTime.UnixEpoch));
+            }
+
+            return Enumerable.Range(0, filesPerDir).Select(f => new FsEntry($"f{f}.bin", 0, 1000 + f, DateTime.UnixEpoch));
+        }
+
+        public FsEntry? GetEntry(string path) => null;
+
+        public FileIdentity? TryGet(string filePath) => new FileIdentity(1, 1, (UInt128)filePath.GetHashCode());
+    }
+
+    [Fact]
+    public async Task Kept_file_items_are_bounded_by_top_n_per_directory_and_totals_stay_exact()
+    {
+        var tree = new SyntheticTree(dirs: 200, filesPerDir: 500); // 100 000 files
+        var result = await new Scanner(tree, tree, TimeProvider.System).ScanAsync(@"C:\big", new ScanOptions(), null, TestContext.Current.CancellationToken);
+
+        Assert.Equal(100_000, result.Root.FileCount);
+        Assert.Equal(200 * Enumerable.Range(0, 500).Sum(f => 1000L + f), result.Root.ApparentBytes);
+        Assert.All(result.Root.Children, c => Assert.Equal(20, c.TopFiles.Count));
+        Assert.All(result.Root.Children, c => Assert.Equal(480, c.OtherFilesCount));
+        Assert.Equal(1499, result.Root.Children[0].TopFiles[0].Size); // the largest really is first
+    }
+
+    [Fact]
+    public void File_item_shares_its_directory_path_and_builds_the_full_path_on_demand()
+    {
+        const string Dir = @"C:\a\b";
+        var item = new FileItem(Dir, "x.bin", 1, DateTime.UnixEpoch, 1);
+
+        Assert.Same(Dir, item.DirectoryPath);
+        Assert.Equal(@"C:\a\b\x.bin", item.FullPath);
+        Assert.Equal("x.bin", item.Name);
+    }
+
+    [Fact]
+    public void Default_parallelism_is_capped_to_stay_light_on_the_system() =>
+        Assert.InRange(new ScanOptions().DegreeOfParallelism, 2, 8);
+}

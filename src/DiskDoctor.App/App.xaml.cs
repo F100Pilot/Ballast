@@ -15,6 +15,7 @@ public partial class App : Application
 #pragma warning restore CA1001
 {
     private MainViewModel? _main;
+    private Mutex? _singleInstance;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -27,7 +28,22 @@ public partial class App : Application
             return;
         }
 
+        // One interactive instance per user session: two UIs scanning at once would only compete for the disk.
+        _singleInstance = new Mutex(initiallyOwned: true, @"Local\DiskDoctor.App", out var isFirst);
+        if (!isFirst)
+        {
+            MessageBox.Show("O DiskDoctor já está aberto.", "DiskDoctor", MessageBoxButton.OK, MessageBoxImage.Information);
+            Shutdown(0);
+            return;
+        }
+
         DispatcherUnhandledException += OnUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += (_, ev) => ErrorLog.Write(ev.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, ev) =>
+        {
+            ErrorLog.Write(ev.Exception);
+            ev.SetObserved();
+        };
         var backend = args.Contains("--demo", StringComparer.OrdinalIgnoreCase) ? DemoBackend.Create() : RealBackend.Create();
         _main = new MainViewModel(new DiskDoctorService(backend));
         var window = new MainWindow { DataContext = _main };
@@ -38,6 +54,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         _main?.Dispose();
+        _singleInstance?.Dispose();
         base.OnExit(e);
     }
 
@@ -46,6 +63,8 @@ public partial class App : Application
     {
         var index = Array.FindIndex(args, a => a.Equals("--scan", StringComparison.OrdinalIgnoreCase));
         var root = index >= 0 && index + 1 < args.Length ? args[index + 1] : @"C:\";
+        // Scheduled scans run in Windows background mode (low CPU and I/O priority) to stay unnoticeable.
+        DiskDoctor.Infrastructure.Windows.BackgroundMode.TryEnter();
         try
         {
             var service = new DiskDoctorService(RealBackend.Create());
@@ -60,12 +79,14 @@ public partial class App : Application
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException)
         {
+            ErrorLog.Write(ex);
             return 1;
         }
     }
 
     private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
+        ErrorLog.Write(e.Exception);
         MessageBox.Show(
             MainWindow,
             "Ocorreu um erro inesperado. Nenhuma operação de limpeza ficou a meio sem registo.\n\n" + e.Exception.Message,

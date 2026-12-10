@@ -3,6 +3,18 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-PT/).
 
 ## [Unreleased]
+### Performance
+- Análise com memória limitada: só os ficheiros que entram no top 20 da pasta, ou que são grandes, ficam guardados. Guardam o nome e partilham o caminho da pasta, por isso a memória deixa de crescer com o número de ficheiros.
+- Paralelismo da análise limitado a 2–8 threads; o glob das regras rejeita pelo prefixo literal sem alocar.
+- A análise agendada corre em modo de fundo do Windows (prioridade baixa de CPU e I/O).
+- As animações correm a 24 fps com pincéis em cache, e pausam quando a janela perde o foco ou é minimizada.
+- A lista do dry-run é virtualizada, para milhares de itens.
+- O executável é publicado com ReadyToRun, para um arranque mais rápido.
+
+### Added
+- Instância única da app interativa.
+- Registo local de erros inesperados (`logs/app-errors.jsonl`, com rotação a 1 MB), sem conteúdo de ficheiros.
+
 ### Changed
 - Nova direção visual "Premium 3D" (ADR-0009):
   - tema escuro com cartões de vidro, botões em pílula com halo ao passar o rato e ao clicar, e reflexo especular nos cartões;

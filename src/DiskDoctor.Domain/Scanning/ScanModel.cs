@@ -3,7 +3,7 @@ namespace DiskDoctor.Domain.Scanning;
 public sealed record ScanOptions
 {
     /// <summary>Files kept per directory for the "top N per level" view; the rest is aggregated.</summary>
-    public int TopFilesPerDirectory { get; init; } = 50;
+    public int TopFilesPerDirectory { get; init; } = 20;
 
     /// <summary>Files at or above this size are collected globally (large files, snapshots).</summary>
     public long LargeFileCollectionThreshold { get; init; } = 100L * 1024 * 1024;
@@ -11,13 +11,17 @@ public sealed record ScanOptions
     /// <summary>Defense in depth against pathological trees (ADR-0003).</summary>
     public int MaxDepth { get; init; } = 1024;
 
-    public int DegreeOfParallelism { get; init; } = Math.Max(2, Environment.ProcessorCount);
+    /// <summary>Capped so a scan never saturates the machine: beyond ~8 workers an SSD gains little and the UI suffers.</summary>
+    public int DegreeOfParallelism { get; init; } = Math.Clamp(Environment.ProcessorCount, 2, 8);
 }
 
-/// <summary>A file kept in a node's top-N list or in the global large-file list.</summary>
-public sealed record FileItem(string FullPath, long Size, DateTime LastWriteUtc, uint LinkCount)
+/// <summary>
+/// A file kept in a node's top-N list or in the global large-file list. Stores the directory path (shared with
+/// its node, no copy) and the name, so millions of kept files do not each own a full path string.
+/// </summary>
+public sealed record FileItem(string DirectoryPath, string Name, long Size, DateTime LastWriteUtc, uint LinkCount)
 {
-    public string Name => Common.WinPath.GetName(FullPath);
+    public string FullPath => Common.WinPath.Combine(DirectoryPath, Name);
 
     public bool IsSharedByHardlink => LinkCount > 1;
 }

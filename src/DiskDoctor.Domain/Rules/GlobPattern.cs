@@ -9,6 +9,7 @@ namespace DiskDoctor.Domain.Rules;
 public sealed class GlobPattern
 {
     private readonly string[] _segments;
+    private readonly string _literalPrefix;
 
     public GlobPattern(string pattern)
     {
@@ -17,6 +18,8 @@ public sealed class GlobPattern
         _segments = Pattern.Split('\\', StringSplitOptions.RemoveEmptyEntries);
         HasRecursiveWildcard = _segments.Contains("**");
         LiteralPrefixLength = _segments.TakeWhile(s => !HasWildcard(s)).Sum(s => s.Length + 1);
+        _literalPrefix = string.Join('\\', _segments.TakeWhile(s => !HasWildcard(s)));
+        IsLiteral = !_segments.Any(HasWildcard);
         var lastWildcard = _segments.Length > 0 && HasWildcard(_segments[^1]) && !_segments.Take(_segments.Length - 1).Any(HasWildcard);
         ContainerPath = lastWildcard && _segments.Length > 1 ? JoinSegments(_segments[..^1]) : null;
     }
@@ -25,7 +28,7 @@ public sealed class GlobPattern
 
     public bool HasRecursiveWildcard { get; }
 
-    public bool IsLiteral => !_segments.Any(HasWildcard);
+    public bool IsLiteral { get; }
 
     /// <summary>Used to rank overlapping matches: longer literal prefix = more specific.</summary>
     public int LiteralPrefixLength { get; }
@@ -35,6 +38,19 @@ public sealed class GlobPattern
 
     public bool IsMatch(string normalizedPath)
     {
+        ArgumentNullException.ThrowIfNull(normalizedPath);
+
+        // Fast path (called for every folder × every rule): reject on the literal prefix without allocating.
+        if (_literalPrefix.Length > 0 && !normalizedPath.StartsWith(_literalPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (IsLiteral)
+        {
+            return normalizedPath.TrimEnd('\\').Length == _literalPrefix.Length;
+        }
+
         var pathSegments = normalizedPath.TrimEnd('\\').Split('\\', StringSplitOptions.RemoveEmptyEntries);
         if (!HasRecursiveWildcard)
         {

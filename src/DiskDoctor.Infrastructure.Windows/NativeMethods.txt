@@ -27,3 +27,6 @@ GetLongPathName
 DeleteFile
 RemoveDirectory
 SetFileAttributes
+SetPriorityClass
+GetCurrentProcess
+PROCESS_CREATION_FLAGS
