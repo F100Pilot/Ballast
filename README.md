@@ -1,5 +1,7 @@
 # DiskDoctor
 
+<img src="docs/assets/icon-512.png" alt="Ícone do DiskDoctor" width="96">
+
 Analisador e limpador de disco para Windows 11, **seguro e repetível**. Mostra o que ocupa o disco, o que cresceu entre análises e sugere limpezas fundamentadas. Nada é apagado sem pré-visualização (dry-run) e sem confirmação explícita por categoria.
 
 - **Análise**: árvore de tamanhos, treemap e ficheiros grandes. Não segue junctions nem symlinks, ignora ficheiros do OneDrive que só existem na cloud e separa o tamanho **aparente** do **recuperável real** (hardlinks: no Windows o `uv` usa hardlinks por defeito).

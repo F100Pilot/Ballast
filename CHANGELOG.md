@@ -19,6 +19,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/). Versões: 
 - Barra de título clara: fica em modo escuro, na cor da app.
 
 ### Added
+- Ícone da aplicação (cubo isométrico) no executável, na janela e na barra de tarefas. Gerado por `scripts/make_icon.py`.
 - Versão no formato `MAJOR.MINOR.PATCH.BUILD`, em que BUILD é o número do build de CI.
 - O CI apaga automaticamente os runs e artefactos antigos depois de cada build verde na `main`.
 - Instância única da app interativa.

@@ -6,6 +6,7 @@
     <RootNamespace>DiskDoctor.App</RootNamespace>
     <AssemblyName>DiskDoctor</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\DiskDoctor.ico</ApplicationIcon>
   </PropertyGroup>
   <!-- Single-file distribution (ADR-0001). Only applies when a RID is given: dotnet publish -r win-x64 -->
   <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
@@ -20,6 +21,9 @@
     <ProjectReference Include="..\DiskDoctor.Domain\DiskDoctor.Domain.csproj" />
     <ProjectReference Include="..\DiskDoctor.Persistence\DiskDoctor.Persistence.csproj" />
     <ProjectReference Include="..\DiskDoctor.Infrastructure.Windows\DiskDoctor.Infrastructure.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\DiskDoctor.ico" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DiskDoctor.App.Tests" />
