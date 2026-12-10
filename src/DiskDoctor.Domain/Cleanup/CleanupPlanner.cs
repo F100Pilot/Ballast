@@ -88,7 +88,10 @@ public sealed class CleanupPlanner
             var decision = _denyList.Check(path);
             if (decision.IsDenied)
             {
-                excluded.Add(new ExcludedItem(path, $"Protegido: {decision.Reason}."));
+                var hint = decision.Entry is { Kind: DenyKind.Node } denied && WinPath.AreSame(denied.Path, path)
+                    ? " Só o conteúdo pode ser limpo: entra na pasta e seleciona os itens."
+                    : string.Empty;
+                excluded.Add(new ExcludedItem(path, $"Protegido: {decision.Reason}.{hint}"));
                 continue;
             }
 

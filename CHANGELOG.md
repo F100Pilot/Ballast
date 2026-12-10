@@ -9,6 +9,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/). Versões: 
   - **Tipo**: vídeo, imagens, áudio, arquivos, programas, jogos/3D, código/modelos, documentos e discos virtuais, com uma barra que mostra a mistura de tipos em cada bloco.
   - **Idade**: última alteração, dos últimos 30 dias a mais de 2 anos.
 - Gradiente de profundidade nos blocos do treemap.
+- Se escolheres uma pasta pessoal inteira (por exemplo Vídeos ou Downloads), ela fica excluída com a indicação "Só o conteúdo pode ser limpo: entra na pasta e seleciona os itens".
 - **Crescimento**: seletor da unidade ou pasta analisada. Por defeito abre na última analisada (antes estava fixo no C:).
 - Percentagens em mais ecrãs:
   - **Análise**: coluna "%" (peso na pasta atual), percentagem nos blocos do treemap e "% do disco" no resumo da pasta;

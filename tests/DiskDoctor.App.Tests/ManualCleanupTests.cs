@@ -15,10 +15,10 @@ public sealed class ManualCleanupTests
         main.Analysis.Current = main.Analysis.Current!.Children.First(c => c.Name == "Users").Children.First(c => c.Name == "paulo");
         Assert.False(main.Analysis.CleanSelectionCommand.CanExecute(null)); // nothing selected yet
 
-        var videos = main.Analysis.Rows.First(r => r.FullPath?.EndsWith(@"\Videos", StringComparison.Ordinal) == true);
-        var downloads = main.Analysis.Rows.First(r => r.FullPath?.EndsWith(@"\Downloads", StringComparison.Ordinal) == true);
-        videos.IsSelected = true;
-        downloads.IsSelected = true;
+        var projects = main.Analysis.Rows.First(r => r.FullPath?.EndsWith(@"\Projects", StringComparison.Ordinal) == true);
+        var cache = main.Analysis.Rows.First(r => r.FullPath?.EndsWith(@"\.cache", StringComparison.Ordinal) == true);
+        projects.IsSelected = true;
+        cache.IsSelected = true;
         Assert.Equal("Limpar seleção (2)…", main.Analysis.CleanSelectionLabel);
         Assert.True(main.Analysis.CleanSelectionCommand.CanExecute(null));
 

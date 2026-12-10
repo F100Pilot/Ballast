@@ -53,3 +53,31 @@ public sealed class ManualSelectionTests
         Assert.Contains(plan.Excluded, e => e.Path == @"D:\link");
     }
 }
+
+public sealed class ManualSelectionProtectedFolderTests
+{
+    [Fact]
+    [Trait("Critical", "US-6.5")]
+    public async Task Picking_a_whole_personal_folder_is_excluded_with_guidance()
+    {
+        var bed = new CleanupTestBed();
+        bed.Fs.AddFile(@"C:\Users\paulo\Videos\film.mp4", 100);
+
+        var plan = await bed.Planner.PlanAsync(ManualSelection.Create([@"C:\Users\paulo\Videos"]), TestContext.Current.CancellationToken);
+
+        Assert.Empty(plan.Items);
+        var excluded = Assert.Single(plan.Excluded);
+        Assert.Contains("Só o conteúdo pode ser limpo", excluded.Reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Items_inside_a_personal_folder_can_be_picked()
+    {
+        var bed = new CleanupTestBed();
+        bed.Fs.AddFile(@"C:\Users\paulo\Videos\film.mp4", 100);
+
+        var plan = await bed.Planner.PlanAsync(ManualSelection.Create([@"C:\Users\paulo\Videos\film.mp4"]), TestContext.Current.CancellationToken);
+
+        Assert.Equal(@"C:\Users\paulo\Videos\film.mp4", Assert.Single(plan.Items).Path);
+    }
+}
