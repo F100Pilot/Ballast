@@ -1,0 +1,50 @@
+<UserControl x:Class="DiskDoctor.App.Views.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="32,28,32,32" MaxWidth="920" HorizontalAlignment="Left">
+            <TextBlock Style="{StaticResource Text.Title}" Text="Relatórios e agendamento" />
+            <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,4,0,16" Text="Exporta o estado atual e agenda uma análise semanal." />
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Subtitle}" Text="Relatório" />
+                    <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,4,0,12"
+                               Text="HTML autocontido (sem scripts nem recursos externos) e TXT com discos, maiores pastas, ficheiros grandes, crescimento e recomendações." />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource Button.Primary}" Command="{Binding ExportCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconReport}" Stroke="White" />
+                                <TextBlock Margin="8,0,0,0" Foreground="White" Text="Exportar HTML e TXT" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource Button.Ghost}" Margin="8,0,0,0" Content="Abrir pasta" Command="{Binding OpenReportCommand}" />
+                    </StackPanel>
+                    <TextBlock Margin="0,10,0,0" Style="{StaticResource Text.Mono}" Text="{Binding ExportStatus}" Visibility="{Binding ExportStatus, Converter={StaticResource VisibleWhen}}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Subtitle}" Text="Análise semanal" />
+                    <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,4,0,12"
+                               Text="Cria uma tarefa no Agendador de Tarefas, no teu utilizador e sem admin. Só analisa e guarda um snapshot; nunca limpa." />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource Button.Secondary}" Content="{Binding ScheduleButton}" Command="{Binding ToggleScheduleCommand}" />
+                    </StackPanel>
+                    <TextBlock Margin="0,10,0,0" Style="{StaticResource Text.Secondary}" Text="{Binding ScheduleStatus}" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Subtitle}" Text="Privacidade e registos" />
+                    <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,4,0,8"
+                               Text="Sem rede e sem telemetria. Cada ação de limpeza (incluindo recusas e bloqueios) fica num registo JSON local: o quê, quanto, quando e resultado; nunca o conteúdo dos ficheiros." />
+                    <TextBlock Style="{StaticResource Text.Mono}" Text="{Binding LogDirectory}" />
+                    <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Margin="-8,6,0,0" Content="Abrir pasta dos registos" Command="{Binding OpenLogsCommand}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

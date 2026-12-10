@@ -74,3 +74,15 @@ public sealed class CommonTests
         Assert.Empty(PathExpander.Expand(@"?:\pagefile.sys", fs));
     }
 }
+
+[Trait("Story", "US-1.1")]
+public sealed class DriveStatusTests
+{
+    [Theory]
+    [InlineData(1000, 99, true, true)]
+    [InlineData(1000, 100, true, false)]
+    [InlineData(1000, 5, false, false)]
+    [InlineData(0, 0, true, false)]
+    public void Low_space_alert_below_ten_percent_on_ready_drives(long total, long free, bool ready, bool expected) =>
+        Assert.Equal(expected, new FileSystem.DriveStatus(@"C:\", "x", "NTFS", FileSystem.DriveKind.Fixed, ready, total, free).IsLowOnSpace);
+}

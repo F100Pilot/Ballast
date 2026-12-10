@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+
 using DiskDoctor.Domain.Common;
 
 namespace DiskDoctor.App.Charts;

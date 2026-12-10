@@ -1,0 +1,117 @@
+<UserControl x:Class="DiskDoctor.App.Views.ShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:DiskDoctor.App.Views"
+             Background="{StaticResource BgBrush}" FontFamily="{StaticResource UiFont}" FontSize="{StaticResource FontBody}"
+             TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="232" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Navigation -->
+        <Border Grid.RowSpan="2" Background="{StaticResource SurfaceAltBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="20,22,20,20">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="22" Height="22" CornerRadius="4" Background="{StaticResource AccentBrush}" VerticalAlignment="Center">
+                            <Path Data="{StaticResource IconDrives}" Stroke="White" StrokeThickness="1.6" Stretch="Uniform" Margin="5" StrokeLineJoin="Round" />
+                        </Border>
+                        <TextBlock Margin="10,0,0,0" Style="{StaticResource Text.Subtitle}" Text="DiskDoctor" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Margin="32,2,0,0" Style="{StaticResource Text.Meta}" Text="{Binding Version}" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="20,0,20,18">
+                    <Border Style="{StaticResource Divider}" Margin="0,0,0,12" />
+                    <TextBlock Style="{StaticResource Text.Meta}" TextWrapping="Wrap" Text="Nada é apagado sem pré-visualização e confirmação por categoria." />
+                </StackPanel>
+                <StackPanel KeyboardNavigation.DirectionalNavigation="Cycle">
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Discos (Ctrl+1)"
+                         IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=Drives}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconDrives}" />
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Discos" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+1" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                </Grid>
+            </RadioButton>
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Análise (Ctrl+2)"
+                         IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=Analysis}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconTree}" />
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Análise" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+2" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                </Grid>
+            </RadioButton>
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Ficheiros grandes (Ctrl+3)"
+                         IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=LargeFiles}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconFile}" />
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Ficheiros grandes" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+3" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                </Grid>
+            </RadioButton>
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Crescimento (Ctrl+4)"
+                         IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=Growth}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconTrend}" />
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Crescimento" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+4" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                </Grid>
+            </RadioButton>
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Limpeza (Ctrl+5)"
+                         IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=Cleanup}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconClean}" />
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Limpeza" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+5" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                </Grid>
+            </RadioButton>
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Sistema (Ctrl+6)"
+                         IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=System}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconShield}" />
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Sistema" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+6" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                </Grid>
+            </RadioButton>
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Relatórios (Ctrl+7)"
+                         IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=Reports}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconReport}" />
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Relatórios" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+7" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                </Grid>
+            </RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Content -->
+        <Grid Grid.Column="1">
+            <v:OverviewView DataContext="{Binding Overview}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=Drives}" />
+            <v:AnalysisView DataContext="{Binding Analysis}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=Analysis}" />
+            <v:LargeFilesView DataContext="{Binding LargeFiles}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=LargeFiles}" />
+            <v:GrowthView DataContext="{Binding Growth}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=Growth}" />
+            <v:CleanupView DataContext="{Binding Cleanup}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=Cleanup}" />
+            <v:SystemView DataContext="{Binding System}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=System}" />
+            <v:ReportsView DataContext="{Binding Reports}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=Reports}" />
+        </Grid>
+
+        <!-- Footer -->
+        <Border Grid.Row="1" Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Background="{StaticResource SurfaceAltBrush}" Padding="24,6">
+            <TextBlock Style="{StaticResource Text.Meta}" Text="{Binding Footer}" TextTrimming="CharacterEllipsis" />
+        </Border>
+    </Grid>
+</UserControl>

@@ -2,6 +2,7 @@ using System.Diagnostics;
 
 using DiskDoctor.Domain.Cleanup;
 using DiskDoctor.Domain.Common;
+using DiskDoctor.Domain.FileSystem;
 
 namespace DiskDoctor.Infrastructure.Windows;
 
@@ -13,24 +14,8 @@ public sealed class WindowsEnvironment : ISystemEnvironment
         DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).Select(d => d.Name).ToList();
 }
 
-public enum DriveKind
-{
-    Fixed,
-    Removable,
-    Network,
-    Optical,
-    Other,
-}
-
-public sealed record DriveStatus(string Root, string Label, string FileSystem, DriveKind Kind, bool IsReady, long TotalBytes, long FreeBytes)
-{
-    public double FreeFraction => TotalBytes <= 0 ? 0 : (double)FreeBytes / TotalBytes;
-
-    public bool IsLowOnSpace => IsReady && FreeFraction < 0.10;
-}
-
 /// <summary>Drive overview (US-1.1). Drives that are not ready are reported, not thrown.</summary>
-public sealed class DriveService : IFreeSpaceProbe
+public sealed class DriveService : IFreeSpaceProbe, IDriveProvider
 {
     public IReadOnlyList<DriveStatus> GetDrives()
     {

@@ -49,6 +49,9 @@
     <SolidColorBrush x:Key="ReviewSubtleBrush" Color="{StaticResource ReviewSubtleColor}" />
     <SolidColorBrush x:Key="ProtectedBrush" Color="{StaticResource ProtectedColor}" />
 
+    <SolidColorBrush x:Key="GroupPersonalBrush" Color="{StaticResource GroupPersonalColor}" />
+    <SolidColorBrush x:Key="GroupTempBrush" Color="{StaticResource GroupTempColor}" />
+
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
     <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
@@ -62,6 +65,7 @@
     <!-- Line icons (24x24 grid, stroked). Drawn here so no icon font is required. -->
     <Geometry x:Key="IconDrives">M3,6 L21,6 L21,18 L3,18 Z M3,12 L21,12 M17,9 L17.01,9 M17,15 L17.01,15</Geometry>
     <Geometry x:Key="IconTree">M4,4 L10,4 L10,9 L4,9 Z M14,15 L20,15 L20,20 L14,20 Z M14,6 L20,6 L20,11 L14,11 Z M7,9 L7,17.5 L14,17.5 M7,8.5 L14,8.5</Geometry>
+    <Geometry x:Key="IconFolder">M3,6 L9,6 L11,8.5 L21,8.5 L21,19 L3,19 Z</Geometry>
     <Geometry x:Key="IconFile">M6,3 L14,3 L19,8 L19,21 L6,21 Z M14,3 L14,8 L19,8</Geometry>
     <Geometry x:Key="IconTrend">M3,20 L21,20 M4,16 L9,11 L13,14 L20,6 M15,6 L20,6 L20,11</Geometry>
     <Geometry x:Key="IconClean">M5,7 L19,7 M9,7 L9,4 L15,4 L15,7 M7,7 L8,20 L16,20 L17,7 M10.5,11 L10.5,16 M13.5,11 L13.5,16</Geometry>
