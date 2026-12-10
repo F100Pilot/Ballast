@@ -104,7 +104,7 @@ public sealed class CleanupPlanner
             {
                 IsRecent = isRecent,
                 IsLarge = item.ApparentBytes >= LargeItemThreshold,
-                SelectedByDefault = rule.Classification == Classification.Safe,
+                SelectedByDefault = rule.Classification == Classification.Safe || rule.IsManual,
             });
         }
 
@@ -166,7 +166,7 @@ public sealed class CleanupPlanner
             .ToList();
         foreach (var pattern in rule.Paths)
         {
-            var expanded = EnvironmentExpander.Expand(pattern, _environment);
+            var expanded = rule.IsManual ? pattern : EnvironmentExpander.Expand(pattern, _environment);
             if (expanded is null)
             {
                 continue;

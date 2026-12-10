@@ -37,6 +37,13 @@ public sealed class ScreenshotTests
             Save(shell, $"{(int)section + 1:D2}-{section}");
         }
 
+        main.Section = Section.Analysis;
+        main.Analysis.ColorMode = ColorMode.Age;
+        Save(shell, "02b-Analysis-by-age");
+        main.Analysis.ColorMode = ColorMode.Category;
+        Save(shell, "02c-Analysis-by-category");
+        main.Analysis.ColorMode = ColorMode.Type;
+
         main.Section = Section.Cleanup;
         foreach (var id in SelectedRules)
         {

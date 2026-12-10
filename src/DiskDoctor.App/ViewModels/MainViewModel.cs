@@ -24,7 +24,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         Service = service;
         Session = new SessionState();
-        Analysis = new AnalysisViewModel(service, Session);
+        Analysis = new AnalysisViewModel(service, Session, paths => _ = CleanSelectionAsync(paths));
         Overview = new OverviewViewModel(service, Session, root =>
         {
             Analysis.Root = root;
@@ -34,7 +34,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 Analysis.ScanCommand.Execute(null);
             }
         });
-        LargeFiles = new LargeFilesViewModel(service, Session);
+        LargeFiles = new LargeFilesViewModel(service, Session, paths => _ = CleanSelectionAsync(paths));
         Growth = new GrowthViewModel(service, Session);
         Cleanup = new CleanupViewModel(service, Session);
         System = new SystemViewModel(Session);
@@ -75,4 +75,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     public void Dispose() => Analysis.Dispose();
+
+    private async Task CleanSelectionAsync(IReadOnlyList<string> paths)
+    {
+        Section = Section.Cleanup;
+        await Cleanup.StartManualAsync(paths).ConfigureAwait(true);
+    }
 }

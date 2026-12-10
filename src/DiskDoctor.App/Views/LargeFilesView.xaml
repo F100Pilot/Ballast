@@ -7,12 +7,27 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <StackPanel Margin="0,0,0,16">
-            <TextBlock Style="{StaticResource Text.Title}" Text="Ficheiros grandes" />
-            <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" Text="{Binding Summary}" />
-        </StackPanel>
+        <DockPanel Margin="0,0,0,16">
+            <Button DockPanel.Dock="Right" VerticalAlignment="Bottom" Style="{StaticResource Button.Primary}" Command="{Binding CleanSelectionCommand}" IsDefault="False"
+                    AutomationProperties.Name="{Binding CleanSelectionLabel}">
+                <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconClean}" Stroke="{StaticResource OnAccentBrush}" />
+                    <TextBlock Margin="8,0,0,0" Foreground="{StaticResource OnAccentBrush}" Text="{Binding CleanSelectionLabel}" />
+                </StackPanel>
+            </Button>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Title}" Text="Ficheiros grandes" />
+                <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" Text="{Binding Summary}" />
+                <TextBlock Style="{StaticResource Text.Meta}" Margin="0,2,0,0" Text="Seleciona ficheiros (Ctrl/Shift + clique) e limpa-os com pré-visualização e confirmação." />
+            </StackPanel>
+        </DockPanel>
         <Border Grid.Row="1" Style="{StaticResource Card}" Padding="4">
-            <DataGrid ItemsSource="{Binding Files}" AutomationProperties.Name="Os 50 maiores ficheiros com mais de 1 GB">
+            <DataGrid ItemsSource="{Binding Files}" SelectionMode="Extended" AutomationProperties.Name="Os 50 maiores ficheiros com mais de 1 GB">
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                        <Setter Property="IsSelected" Value="{Binding Selection.IsSelected, Mode=TwoWay}" />
+                    </Style>
+                </DataGrid.RowStyle>
                 <DataGrid.Columns>
                     <DataGridTemplateColumn Header="Ficheiro" Width="2*">
                         <DataGridTemplateColumn.CellTemplate>

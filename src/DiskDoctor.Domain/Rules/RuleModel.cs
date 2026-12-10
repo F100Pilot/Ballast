@@ -82,10 +82,41 @@ public sealed record Rule
 
     public CleanupMethod FallbackMethod { get; init; } = CleanupMethod.None;
 
+    /// <summary>
+    /// A one-off rule built from items the user picked in Análise / Ficheiros grandes. Its paths are literal
+    /// (no %VAR% expansion) and its items start selected, since the user chose them; every other safety step
+    /// (deny-list, links, locks, confirmation) still applies.
+    /// </summary>
+    public bool IsManual { get; init; }
+
     /// <summary>True when the rule comes from the user's local override file.</summary>
     public bool IsLocal { get; init; }
 
     public bool IsActionable => Enabled && Classification != Classification.Protected && Method != CleanupMethod.None;
+}
+
+public static class ManualSelection
+{
+    public const string RuleId = "manual.selection";
+
+    public static Rule Create(IReadOnlyList<string> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        var name = paths.Count == 1 ? "Seleção: " + Common.WinPath.GetName(paths[0]) : $"Seleção manual ({paths.Count} itens)";
+        return new Rule
+        {
+            Id = RuleId,
+            Name = name,
+            Group = UsageGroup.Other,
+            Classification = Classification.Review,
+            IsManual = true,
+            Explanation = "Itens escolhidos por ti na Análise ou em Ficheiros grandes.",
+            Regeneration = "Não é regenerável: vão para a Reciclagem e podem ser restaurados de lá.",
+            Paths = paths,
+            Target = TargetKind.Entries,
+            Method = CleanupMethod.Recycle,
+        };
+    }
 }
 
 public sealed record RuleSet(string RulesVersion, IReadOnlyList<Rule> Rules)

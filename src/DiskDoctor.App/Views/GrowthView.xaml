@@ -6,6 +6,9 @@
         <StackPanel Margin="32,28,32,32">
             <DockPanel Margin="0,0,0,16">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource Text.Label}" Text="Unidade" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox ItemsSource="{Binding Roots}" SelectedItem="{Binding Drive}" Width="120" Height="36" Margin="0,0,16,0"
+                              AutomationProperties.Name="Unidade ou pasta analisada" />
                     <TextBlock Style="{StaticResource Text.Label}" Text="Comparar" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding Older}" DisplayMemberPath="Label" Width="190" Height="36" VerticalContentAlignment="Center"
                               AutomationProperties.Name="Snapshot mais antigo" />
@@ -27,7 +30,7 @@
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding Drive, StringFormat=Espaço livre em {0}}" />
+                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="{Binding DriveLabel, StringFormat=Espaço livre em {0}}" />
                         <c:AreaChart Points="{Binding FreeSpacePoints}" Height="220" Margin="0,12,0,0"
                                      AutomationProperties.Name="Evolução do espaço livre; a tabela ao lado tem os mesmos valores." />
                     </StackPanel>

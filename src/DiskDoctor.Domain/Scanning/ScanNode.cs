@@ -10,6 +10,7 @@ public sealed class ScanNode
 {
     private readonly List<ScanNode> _children = [];
     private List<FileItem> _topFiles = [];
+    private readonly long[] _kindBytes = new long[ContentKinds.Count];
 
     public ScanNode(string fullPath, ScanNode? parent, DateTime lastWriteUtc)
     {
@@ -63,6 +64,13 @@ public sealed class ScanNode
     public DateTime LastWriteUtc { get; internal set; }
 
     public bool IsAccessDenied { get; internal set; }
+
+    /// <summary>Bytes per <see cref="ContentKind"/> (rolled up), for colouring by type.</summary>
+    public IReadOnlyList<long> KindBytes => _kindBytes;
+
+    public ContentKind DominantKind => ContentKinds.Dominant(_kindBytes);
+
+    internal long[] KindBytesMutable => _kindBytes;
 
     internal ScanNode AddChild(string fullPath, DateTime lastWriteUtc)
     {

@@ -29,6 +29,7 @@ public sealed class GrowthViewModel : ObservableObject
     private IReadOnlyList<ChartPoint> _points = [];
     private string _total = "—";
     private string _drive = @"C:\";
+    private bool _refreshing;
 
     public GrowthViewModel(DiskDoctorService service, SessionState session)
     {
@@ -38,6 +39,9 @@ public sealed class GrowthViewModel : ObservableObject
     }
 
     public ObservableCollection<SnapshotOption> Snapshots { get; } = [];
+
+    /// <summary>Analysed roots that have snapshots (e.g. "C:\", "I:\").</summary>
+    public ObservableCollection<string> Roots { get; } = [];
 
     public ObservableCollection<DeltaRow> Changes { get; } = [];
 
@@ -60,8 +64,16 @@ public sealed class GrowthViewModel : ObservableObject
     public string Drive
     {
         get => _drive;
-        private set => Set(ref _drive, value);
+        set
+        {
+            if (Set(ref _drive, value) && !_refreshing)
+            {
+                Refresh(keepDrive: true);
+            }
+        }
     }
+
+    public string DriveLabel => Drive.TrimEnd('\\');
 
     public bool HasComparison => Changes.Count > 0;
 
@@ -89,8 +101,23 @@ public sealed class GrowthViewModel : ObservableObject
         }
     }
 
-    public void Refresh()
+    public void Refresh(bool keepDrive = false)
     {
+        _refreshing = true;
+        var all = _service.ListSnapshots();
+        Roots.Clear();
+        foreach (var root in all.Select(h => h.Root).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase))
+        {
+            Roots.Add(root);
+        }
+
+        if (!keepDrive && all.Count > 0)
+        {
+            Drive = all.OrderBy(h => h.FinishedUtc).Last().Root; // most recently analysed
+        }
+
+        _refreshing = false;
+        OnPropertyChanged(nameof(DriveLabel));
         Snapshots.Clear();
         foreach (var h in _service.ListSnapshots(Drive))
         {
@@ -103,7 +130,7 @@ public sealed class GrowthViewModel : ObservableObject
         OnPropertyChanged(nameof(Newer));
         Compare();
 
-        var history = _service.FreeSpaceHistory(Drive);
+        var history = _service.FreeSpaceHistory(Drive.Length >= 3 ? Drive[..3] : Drive);
         FreeSpacePoints = history.Select(s => new ChartPoint(s.CapturedUtc, s.FreeBytes)).ToList();
         FreeSpaceTable.Clear();
         for (var i = history.Count - 1; i >= 0; i--)

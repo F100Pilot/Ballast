@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/). Versões: 
 
 ## [Unreleased]
 ### Added
+- **Limpeza por seleção manual**: seleciona pastas ou ficheiros na Análise ou em Ficheiros grandes e carrega em "Limpar seleção (n)…". Os itens entram no mesmo assistente seguro: deny-list, bloqueios, confirmação com atraso e Reciclagem.
+- **Treemap colorido por Tipo (por defeito), Idade ou Categoria**, com seletor e legenda.
+  - **Tipo**: vídeo, imagens, áudio, arquivos, programas, jogos/3D, código/modelos, documentos e discos virtuais, com uma barra que mostra a mistura de tipos em cada bloco.
+  - **Idade**: última alteração, dos últimos 30 dias a mais de 2 anos.
+- Gradiente de profundidade nos blocos do treemap.
+- **Crescimento**: seletor da unidade ou pasta analisada. Por defeito abre na última analisada (antes estava fixo no C:).
 - Percentagens em mais ecrãs:
   - **Análise**: coluna "%" (peso na pasta atual), percentagem nos blocos do treemap e "% do disco" no resumo da pasta;
   - **Ficheiros grandes**: coluna "% do disco";

@@ -17,6 +17,7 @@ public sealed class Treemap : FrameworkElement
     public static readonly DependencyProperty ActivateCommandProperty = DependencyProperty.Register(
         nameof(ActivateCommand), typeof(ICommand), typeof(Treemap));
 
+    private static readonly LinearGradientBrush Depth = CreateDepth();
     private IReadOnlyList<LayoutRect> _rects = [];
     private int _hover = -1;
 
@@ -63,6 +64,26 @@ public sealed class Treemap : FrameworkElement
 
             var rect = new Rect(r.X, r.Y, r.Width, r.Height);
             drawingContext.DrawRoundedRectangle(items[i].Brush, gap, rect, 6, 6);
+
+            // Depth: light from the top, shade towards the bottom.
+            drawingContext.DrawRoundedRectangle(Depth, null, rect, 6, 6);
+
+            // Composition strip (type mix) along the bottom edge.
+            if (items[i].Mix.Count > 1 && r.Height > 24 && r.Width > 24)
+            {
+                var x = r.X + 4;
+                var strip = r.Width - 8;
+                foreach (var (brush, fraction) in items[i].Mix)
+                {
+                    var w = strip * fraction;
+                    if (w >= 1)
+                    {
+                        drawingContext.DrawRectangle(brush, null, new Rect(x, r.Y + r.Height - 9, w, 4));
+                    }
+
+                    x += w;
+                }
+            }
             if (i == _hover)
             {
                 rect.Inflate(-2, -2);
@@ -117,6 +138,13 @@ public sealed class Treemap : FrameworkElement
         {
             cmd.Execute(items[index].Tag);
         }
+    }
+
+    private static LinearGradientBrush CreateDepth()
+    {
+        var b = new LinearGradientBrush(Color.FromArgb(0x2E, 255, 255, 255), Color.FromArgb(0x47, 0, 0, 0), 90);
+        b.Freeze();
+        return b;
     }
 
     private int HitTest(Point p)

@@ -103,6 +103,7 @@ public sealed class Scanner
         long cloud = 0, links = 0, unknown = 0, pendingFiles = 0, pendingBytes = 0;
         var newest = node.LastWriteUtc;
         var children = new List<ScanNode>();
+        var kinds = node.KindBytesMutable;
 
         try
         {
@@ -145,6 +146,7 @@ public sealed class Scanner
                 }
 
                 ownApparent += entry.Length;
+                kinds[(int)ContentKinds.Classify(entry.Name)] += entry.Length;
 
                 if (identity is null)
                 {
@@ -255,8 +257,15 @@ public sealed class Scanner
             long apparent = n.OwnApparentBytes, reclaimable = n.OwnReclaimableBytes, files = n.OwnFileCount;
             long cloud = n.CloudOnlySkipped, links = n.LinksSkipped, denied = n.IsAccessDenied ? 1 : 0, unknown = n.IdentityUnknownCount;
             var newest = n.LastWriteUtc;
+            var kinds = n.KindBytesMutable;
             foreach (var c in n.Children)
             {
+                var childKinds = c.KindBytesMutable;
+                for (var k = 0; k < kinds.Length; k++)
+                {
+                    kinds[k] += childKinds[k];
+                }
+
                 apparent += c.ApparentBytes;
                 reclaimable += c.ReclaimableBytes;
                 files += c.FileCount;

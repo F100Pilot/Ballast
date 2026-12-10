@@ -213,7 +213,7 @@ public sealed class CategoryReviewViewModel : ObservableObject
         }
 
         ExecuteCommand = new AsyncCommand(ExecuteAsync, () => CanExecute && State is CategoryState.Pending or CategoryState.Blocked);
-        SelectAllSafeCommand = new RelayCommand(() => SetAll(true), () => IsSafe);
+        SelectAllSafeCommand = new RelayCommand(() => SetAll(true), () => IsSafe || plan.Rule.IsManual);
         SelectNoneCommand = new RelayCommand(() => SetAll(false));
     }
 
@@ -221,7 +221,7 @@ public sealed class CategoryReviewViewModel : ObservableObject
 
     public string Title => Plan.Rule.Name;
 
-    public string ClassificationLabel => Palette.ClassificationLabel(Plan.Rule.Classification);
+    public string ClassificationLabel => Plan.Rule.IsManual ? "SELEÇÃO MANUAL" : Palette.ClassificationLabel(Plan.Rule.Classification);
 
     public Brush ClassificationBrush => Palette.Classification(Plan.Rule.Classification);
 
@@ -566,6 +566,33 @@ public sealed class CleanupViewModel : ObservableObject
                 Categories.Add(category);
             }
 
+            GoTo(WizardStep.Review);
+        }
+        finally
+        {
+            IsBusy = false;
+            BusyText = string.Empty;
+        }
+    }
+
+    /// <summary>Starts the wizard at "Rever" with items the user picked elsewhere (manual selection).</summary>
+    public async Task StartManualAsync(IReadOnlyList<string> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        if (paths.Count == 0)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        BusyText = "A preparar a pré-visualização da tua seleção…";
+        try
+        {
+            var plan = await Task.Run(() => _service.PlanAsync(ManualSelection.Create(paths), CancellationToken.None)).ConfigureAwait(true);
+            Categories.Clear();
+            var category = new CategoryReviewViewModel(plan, _service);
+            category.PropertyChanged += (_, _) => CommandManager.InvalidateRequerySuggested();
+            Categories.Add(category);
             GoTo(WizardStep.Review);
         }
         finally

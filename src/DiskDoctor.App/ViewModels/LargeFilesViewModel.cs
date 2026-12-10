@@ -8,7 +8,30 @@ using DiskDoctor.Domain.Rules;
 
 namespace DiskDoctor.App.ViewModels;
 
-public sealed record LargeFileRow(string Name, string Folder, string Size, string DiskShare, string Modified, string Category, string? ClassificationLabel, Brush? ClassificationBrush, string Note, double Fraction);
+public sealed record LargeFileRow(string FullPath, string Name, string Folder, string Size, string DiskShare, string Modified, string Category, string? ClassificationLabel, Brush? ClassificationBrush, string Note, double Fraction)
+{
+    public SelectableFlag Selection { get; } = new();
+}
+
+/// <summary>Mutable selection flag for an otherwise immutable row.</summary>
+public sealed class SelectableFlag : DiskDoctor.App.Mvvm.ObservableObject
+{
+    private bool _isSelected;
+
+    public event EventHandler? Changed;
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (Set(ref _isSelected, value))
+            {
+                Changed?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+}
 
 /// <summary>"Ficheiros grandes" (US-3.1): top 50 files ≥ 1 GiB.</summary>
 public sealed class LargeFilesViewModel : ObservableObject
@@ -18,15 +41,25 @@ public sealed class LargeFilesViewModel : ObservableObject
     private readonly SessionState _session;
     private string _summary = "Analisa uma unidade para ver os ficheiros grandes.";
 
-    public LargeFilesViewModel(DiskDoctorService service, SessionState session)
+    private readonly Action<IReadOnlyList<string>>? _cleanSelection;
+
+    public LargeFilesViewModel(DiskDoctorService service, SessionState session, Action<IReadOnlyList<string>>? cleanSelection = null)
     {
         _service = service;
+        _cleanSelection = cleanSelection;
+        CleanSelectionCommand = new DiskDoctor.App.Mvvm.RelayCommand(() => _cleanSelection?.Invoke(SelectedPaths), () => _cleanSelection is not null && SelectedPaths.Count > 0);
         _session = session;
         session.ScanCompleted += (_, _) => Refresh();
         Refresh();
     }
 
     public ObservableCollection<LargeFileRow> Files { get; } = [];
+
+    public System.Windows.Input.ICommand CleanSelectionCommand { get; }
+
+    public IReadOnlyList<string> SelectedPaths => Files.Where(f => f.Selection.IsSelected).Select(f => f.FullPath).ToList();
+
+    public string CleanSelectionLabel => SelectedPaths.Count == 0 ? "Limpar seleção…" : $"Limpar seleção ({SelectedPaths.Count})…";
 
     public string Summary
     {
@@ -50,7 +83,8 @@ public sealed class LargeFilesViewModel : ObservableObject
         {
             var rule = _service.Matcher.Match(f.FullPath, isDirectory: false) ?? (WinPath.GetParent(f.FullPath) is { } dir ? _service.Matcher.MatchForTree(dir) : null);
             var note = rule?.Classification == Classification.Protected ? "Sem ação de limpeza" : f.IsSharedByHardlink ? $"{f.LinkCount} hardlinks: não liberta espaço" : string.Empty;
-            Files.Add(new LargeFileRow(
+            var row = new LargeFileRow(
+                f.FullPath,
                 f.Name,
                 WinPath.GetParent(f.FullPath) ?? string.Empty,
                 ByteFormatter.Format(f.Size),
@@ -60,7 +94,13 @@ public sealed class LargeFilesViewModel : ObservableObject
                 rule is null ? null : Palette.ClassificationLabel(rule.Classification),
                 rule is null ? null : Palette.Classification(rule.Classification),
                 note,
-                (double)f.Size / max));
+                (double)f.Size / max);
+            row.Selection.Changed += (_, _) =>
+            {
+                OnPropertyChanged(nameof(CleanSelectionLabel));
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+            };
+            Files.Add(row);
         }
 
         Summary = files.Count == 0

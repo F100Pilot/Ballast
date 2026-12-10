@@ -13,8 +13,27 @@ using DiskDoctor.Domain.Scanning;
 
 namespace DiskDoctor.App.ViewModels;
 
-public sealed class TreeRowViewModel
+public sealed class TreeRowViewModel : ObservableObject
 {
+    private bool _isSelected;
+
+    public event EventHandler? SelectionChanged;
+
+    /// <summary>Full path of the folder or file; null for the aggregated "Outros" row.</summary>
+    public string? FullPath { get; init; }
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (Set(ref _isSelected, value && FullPath is not null))
+            {
+                SelectionChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
     public required string Name { get; init; }
 
     public required string Size { get; init; }
@@ -47,9 +66,18 @@ public sealed class TreeRowViewModel
     public string Note { get; init; } = string.Empty;
 }
 
+public enum ColorMode
+{
+    Type,
+    Age,
+    Category,
+}
+
 /// <summary>"Análise" section: background scan with progress and cancel (US-2.x), navigable tree and treemap.</summary>
 public sealed class AnalysisViewModel : ObservableObject, IDisposable
 {
+    private ColorMode _colorMode = ColorMode.Type;
+    private readonly Action<IReadOnlyList<string>>? _cleanSelection;
     private readonly DiskDoctorService _service;
     private readonly SessionState _session;
     private readonly DispatcherTimer _progressTimer;
@@ -66,9 +94,11 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
     private string _summary = string.Empty;
     private string _hardlinkNote = string.Empty;
 
-    public AnalysisViewModel(DiskDoctorService service, SessionState session)
+    public AnalysisViewModel(DiskDoctorService service, SessionState session, Action<IReadOnlyList<string>>? cleanSelection = null)
     {
         _service = service;
+        _cleanSelection = cleanSelection;
+        CleanSelectionCommand = new RelayCommand(() => _cleanSelection?.Invoke(SelectedPaths), () => _cleanSelection is not null && SelectedPaths.Count > 0);
         _session = session;
         _progressTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _progressTimer.Tick += (_, _) => UpdateProgress();
@@ -89,6 +119,34 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
     public ObservableCollection<TreeRowViewModel> Rows { get; } = [];
 
     public ObservableCollection<ScanNode> Breadcrumb { get; } = [];
+
+    public ObservableCollection<LegendItem> Legend { get; } = [];
+
+    public ICommand CleanSelectionCommand { get; }
+
+    public IReadOnlyList<string> SelectedPaths => Rows.Where(r => r.IsSelected && r.FullPath is not null).Select(r => r.FullPath!).ToList();
+
+    public string CleanSelectionLabel => SelectedPaths.Count == 0 ? "Limpar seleção…" : $"Limpar seleção ({SelectedPaths.Count})…";
+
+    public string ColorModeHint => ColorMode switch
+    {
+        ColorMode.Type => "Cor = tipo de conteúdo dominante · barra = mistura de tipos",
+        ColorMode.Age => "Cor = última alteração dentro da pasta",
+        _ => "Cor = categoria das regras (sistema, caches, pessoais…)",
+    };
+
+    public ColorMode ColorMode
+    {
+        get => _colorMode;
+        set
+        {
+            if (Set(ref _colorMode, value))
+            {
+                OnPropertyChanged(nameof(ColorModeHint));
+                Rebuild();
+            }
+        }
+    }
 
     public ICommand ScanCommand { get; }
 
@@ -255,12 +313,38 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
 
         var total = Math.Max(1, node.ApparentBytes);
         var items = new List<TreemapItem>();
+        var now = _service.Time.GetUtcNow().UtcDateTime;
+        var legendBytes = new Dictionary<string, (Brush Brush, long Bytes)>();
+
+        void Count(string label, Brush brush, long bytes)
+        {
+            legendBytes[label] = legendBytes.TryGetValue(label, out var e) ? (e.Brush, e.Bytes + bytes) : (brush, bytes);
+        }
+
+        (Brush Brush, string Label) Paint(UsageGroup group, ContentKind kind, DateTime lastWrite) => ColorMode switch
+        {
+            ColorMode.Type => (Palette.Kind(kind), Palette.KindLabel(kind)),
+            ColorMode.Age => Palette.Age(lastWrite, now) is var a ? (a.Brush, a.Label) : default,
+            _ => (Palette.Group(group), Palette.GroupLabel(group)),
+        };
+
+        IReadOnlyList<(Brush, double)> MixOf(IReadOnlyList<long> kinds)
+        {
+            var sum = kinds.Sum();
+            return ColorMode != ColorMode.Type || sum <= 0
+                ? []
+                : kinds.Select((b, k) => (Palette.Kind((ContentKind)k), (double)b / sum)).Where(m => m.Item2 > 0.01).OrderByDescending(m => m.Item2).ToList();
+        }
+
         foreach (var child in node.Children.Take(50))
         {
             var rule = _service.Matcher.MatchForTree(child.FullPath);
             var group = rule?.Group ?? GroupFor(child.FullPath);
+            var paint = Paint(group, child.DominantKind, child.LastWriteUtc);
+            Count(paint.Label, paint.Brush, child.ApparentBytes);
             Rows.Add(new TreeRowViewModel
             {
+                FullPath = child.FullPath,
                 Name = child.Name,
                 Size = ByteFormatter.Format(child.ApparentBytes),
                 Share = ByteFormatter.FormatShare(child.ApparentBytes, node.ApparentBytes),
@@ -269,21 +353,27 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
                 Modified = child.LastWriteUtc == DateTime.MinValue ? "—" : child.LastWriteUtc.ToLocalTime().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
                 Fraction = (double)child.ReclaimableBytes / total,
                 SharedFraction = (double)Math.Max(0, child.ApparentBytes - child.ReclaimableBytes) / total,
-                GroupBrush = Palette.Group(group),
+                GroupBrush = paint.Brush,
                 ClassificationLabel = rule is null ? null : Palette.ClassificationLabel(rule.Classification),
                 ClassificationBrush = rule is null ? null : Palette.Classification(rule.Classification),
                 IsFolder = true,
                 Node = child,
                 Note = child.IsAccessDenied ? "Acesso negado" : string.Empty,
             });
-            items.Add(new TreemapItem(child.Name, child.ApparentBytes, Palette.Group(group), $"{ByteFormatter.Format(child.ApparentBytes)} · {ByteFormatter.FormatShare(child.ApparentBytes, node.ApparentBytes)}", child));
+            items.Add(new TreemapItem(child.Name, child.ApparentBytes, paint.Brush, $"{ByteFormatter.Format(child.ApparentBytes)} · {ByteFormatter.FormatShare(child.ApparentBytes, node.ApparentBytes)} · {paint.Label}", child)
+            {
+                Mix = MixOf(child.KindBytes),
+            });
         }
 
         foreach (var file in node.TopFiles.Take(20))
         {
             var rule = _service.Matcher.Match(file.FullPath, isDirectory: false);
+            var filePaint = Paint(rule?.Group ?? GroupFor(file.FullPath), ContentKinds.Classify(file.Name), file.LastWriteUtc);
+            Count(filePaint.Label, filePaint.Brush, file.Size);
             Rows.Add(new TreeRowViewModel
             {
+                FullPath = file.FullPath,
                 Name = file.Name,
                 Size = ByteFormatter.Format(file.Size),
                 Share = ByteFormatter.FormatShare(file.Size, node.ApparentBytes),
@@ -292,14 +382,14 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
                 Modified = file.LastWriteUtc.ToLocalTime().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
                 Fraction = file.LinkCount == 1 ? (double)file.Size / total : 0,
                 SharedFraction = file.LinkCount == 1 ? 0 : (double)file.Size / total,
-                GroupBrush = Palette.Group(rule?.Group ?? GroupFor(file.FullPath)),
+                GroupBrush = filePaint.Brush,
                 ClassificationLabel = rule is null ? null : Palette.ClassificationLabel(rule.Classification),
                 ClassificationBrush = rule is null ? null : Palette.Classification(rule.Classification),
                 Note = file.IsSharedByHardlink ? $"{file.LinkCount} hardlinks" : string.Empty,
             });
             if (file.Size > total / 200)
             {
-                items.Add(new TreemapItem(file.Name, file.Size, Palette.Group(rule?.Group ?? GroupFor(file.FullPath)), $"{ByteFormatter.Format(file.Size)} · {ByteFormatter.FormatShare(file.Size, node.ApparentBytes)}", null));
+                items.Add(new TreemapItem(file.Name, file.Size, filePaint.Brush, $"{ByteFormatter.Format(file.Size)} · {ByteFormatter.FormatShare(file.Size, node.ApparentBytes)} · {filePaint.Label}", null));
             }
         }
 
@@ -322,6 +412,22 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
         }
 
         Treemap = items;
+        Legend.Clear();
+        foreach (var (label, (brush, bytes)) in legendBytes.OrderByDescending(kv => kv.Value.Bytes))
+        {
+            Legend.Add(new LegendItem(label, brush, ByteFormatter.Format(bytes), ByteFormatter.FormatShare(bytes, total)));
+        }
+
+        foreach (var row in Rows)
+        {
+            row.SelectionChanged += (_, _) =>
+            {
+                OnPropertyChanged(nameof(CleanSelectionLabel));
+                CommandManager.InvalidateRequerySuggested();
+            };
+        }
+
+        OnPropertyChanged(nameof(CleanSelectionLabel));
         var parts = new List<string>();
         if (node.CloudOnlySkipped > 0)
         {

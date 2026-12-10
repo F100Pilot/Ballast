@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Media;
 
 using DiskDoctor.Domain.Rules;
+using DiskDoctor.Domain.Scanning;
 
 namespace DiskDoctor.App.ViewModels;
 
@@ -28,6 +29,58 @@ public static class Palette
         _ => "ProtectedColor",
     });
 
+    public static Brush Kind(ContentKind kind) => Fixed(kind switch
+    {
+        ContentKind.Video => 0x3D8BFF,
+        ContentKind.Image => 0xA26BFF,
+        ContentKind.Audio => 0x34D399,
+        ContentKind.Archive => 0xFF9F1C,
+        ContentKind.Programs => 0xFF4D6D,
+        ContentKind.Games => 0xFFD23F,
+        ContentKind.Code => 0x00C2A8,
+        ContentKind.Documents => 0xC9D2E3,
+        ContentKind.VirtualDisks => 0xFF7AC8,
+        _ => 0x5B6478,
+    });
+
+    public static string KindLabel(ContentKind kind) => kind switch
+    {
+        ContentKind.Video => "Vídeo",
+        ContentKind.Image => "Imagens",
+        ContentKind.Audio => "Áudio",
+        ContentKind.Archive => "Arquivos",
+        ContentKind.Programs => "Programas e instaladores",
+        ContentKind.Games => "Jogos e assets 3D",
+        ContentKind.Code => "Código, pacotes e modelos",
+        ContentKind.Documents => "Documentos",
+        ContentKind.VirtualDisks => "Discos virtuais",
+        _ => "Outros",
+    };
+
+    /// <summary>Age buckets of the last change, warm (recent) to cool (old).</summary>
+    public static IReadOnlyList<(TimeSpan MaxAge, string Label, Brush Brush)> AgeBuckets { get; } =
+    [
+        (TimeSpan.FromDays(30), "Últimos 30 dias", Fixed(0xFF6A2B)),
+        (TimeSpan.FromDays(182), "Até 6 meses", Fixed(0xFFB020)),
+        (TimeSpan.FromDays(365), "Até 1 ano", Fixed(0xD6E05A)),
+        (TimeSpan.FromDays(730), "Até 2 anos", Fixed(0x5EA8FF)),
+        (TimeSpan.MaxValue, "Mais de 2 anos", Fixed(0x4A5F9E)),
+    ];
+
+    public static (string Label, Brush Brush) Age(DateTime lastWriteUtc, DateTime nowUtc)
+    {
+        var age = nowUtc - lastWriteUtc;
+        foreach (var bucket in AgeBuckets)
+        {
+            if (age <= bucket.MaxAge)
+            {
+                return (bucket.Label, bucket.Brush);
+            }
+        }
+
+        return (AgeBuckets[^1].Label, AgeBuckets[^1].Brush);
+    }
+
     public static Brush Accent => Brush("AccentColor");
 
     public static Brush Danger => Brush("DangerColor");
@@ -53,6 +106,13 @@ public static class Palette
         Domain.Rules.Classification.Review => "REVER",
         _ => "PROTEGIDO",
     };
+
+    private static SolidColorBrush Fixed(int rgb)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
+        brush.Freeze();
+        return brush;
+    }
 
     private static SolidColorBrush Brush(string colorKey)
     {

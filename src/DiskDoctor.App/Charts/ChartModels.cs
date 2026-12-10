@@ -6,7 +6,11 @@ public sealed record ChartSegment(string Label, double Value, Brush Brush, strin
 
 public sealed record ChartPoint(DateTime X, double Y);
 
-public sealed record TreemapItem(string Label, double Value, Brush Brush, string Detail, object? Tag);
+public sealed record TreemapItem(string Label, double Value, Brush Brush, string Detail, object? Tag)
+{
+    /// <summary>Optional composition strip drawn at the bottom of the block (e.g. bytes per content type).</summary>
+    public IReadOnlyList<(Brush Brush, double Fraction)> Mix { get; init; } = [];
+}
 
 internal static class ChartText
 {

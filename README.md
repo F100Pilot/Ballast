@@ -52,6 +52,18 @@ Gera `publish/DiskDoctor.exe` (self-contained, um só ficheiro). O CI publica-o 
 | `--demo` | Abre a app com dados simulados (nada é lido nem apagado do disco). |
 | `--scan <raiz> --headless` | Analisa sem interface e guarda um snapshot. Usado pela tarefa semanal; **nunca limpa**. |
 
+## Como apagar ficheiros
+Há duas formas, e ambas passam pelo mesmo assistente seguro: lista exata, deny-list, verificação de processos, "Revi a lista", 3 s de espera e Reciclagem por defeito.
+
+1. **Sugestões** (Limpeza, Ctrl+5): caches, temporários, Downloads antigos… Marca as categorias e carrega em **Pré-visualizar (dry-run)**.
+2. **A tua escolha** (Análise, Ctrl+2, ou Ficheiros grandes, Ctrl+3):
+   1. seleciona pastas ou ficheiros na tabela (Ctrl/Shift + clique);
+   2. carrega em **Limpar seleção (n)…**;
+   3. o assistente abre no passo **Rever**, com os itens já marcados;
+   4. revê a lista, avança para **Confirmar**, marca **"Revi a lista…"**, espera 3 s e carrega em **Mover para a Reciclagem**.
+
+As pastas do sistema (Windows, Program Files, raízes de perfis…) nunca são apagadas, mesmo que as selecionares. Ficam na lista de excluídos e a recusa fica registada.
+
 ## Atalhos
 `Ctrl+1…7` mudam de secção · `F5` analisa · `Esc` cancela a análise ou volta atrás no assistente · `Backspace` sobe um nível na árvore.
 
