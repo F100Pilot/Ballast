@@ -29,9 +29,9 @@ public sealed class AreaChart : FrameworkElement
     {
         drawingContext.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
         var points = Points;
-        var meta = new SolidColorBrush(Color.FromRgb(0x6B, 0x67, 0x5F));
-        var grid = new Pen(new SolidColorBrush(Color.FromRgb(0xEE, 0xEC, 0xE8)), 1);
-        var accent = Color.FromRgb(0x1F, 0x5C, 0x66);
+        var meta = new SolidColorBrush(Color.FromRgb(0x8A, 0x93, 0xA6));
+        var grid = new Pen(new SolidColorBrush(Color.FromArgb(0x1A, 0xFF, 0xFF, 0xFF)), 1);
+        var accent = Color.FromRgb(0x5E, 0xEA, 0xD4);
         if (points is null || points.Count < 2)
         {
             var empty = ChartText.Create(this, "São precisos pelo menos 2 snapshots para mostrar a evolução.", 12, meta);
@@ -67,7 +67,13 @@ public sealed class AreaChart : FrameworkElement
             ctx.LineTo(new Point(coords[^1].X, plot.Bottom), true, true);
         }
 
-        drawingContext.DrawGeometry(new SolidColorBrush(Color.FromArgb(0x24, accent.R, accent.G, accent.B)), null, area);
+        drawingContext.DrawGeometry(new LinearGradientBrush(Color.FromArgb(0x55, accent.R, accent.G, accent.B), Color.FromArgb(0, accent.R, accent.G, accent.B), 90), null, area);
+        var glowPen = new Pen(new SolidColorBrush(Color.FromArgb(0x40, accent.R, accent.G, accent.B)), 8) { LineJoin = PenLineJoin.Round };
+        for (var i = 1; i < coords.Count; i++)
+        {
+            drawingContext.DrawLine(glowPen, coords[i - 1], coords[i]);
+        }
+
         var line = new Pen(new SolidColorBrush(accent), 2) { LineJoin = PenLineJoin.Round };
         for (var i = 1; i < coords.Count; i++)
         {
@@ -76,7 +82,7 @@ public sealed class AreaChart : FrameworkElement
 
         for (var i = 0; i < coords.Count; i++)
         {
-            drawingContext.DrawEllipse(Brushes.White, new Pen(new SolidColorBrush(accent), 2), coords[i], i == _hover ? 5 : 3.5, i == _hover ? 5 : 3.5);
+            drawingContext.DrawEllipse(new SolidColorBrush(Color.FromRgb(0x07, 0x08, 0x0C)), new Pen(new SolidColorBrush(accent), 2), coords[i], i == _hover ? 5 : 3.5, i == _hover ? 5 : 3.5);
         }
 
         var step = Math.Max(1, (int)Math.Ceiling(points.Count / Math.Max(1, plot.Width / 90)));

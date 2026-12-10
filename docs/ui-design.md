@@ -1,5 +1,21 @@
 # DiskDoctor — Design de UI/UX
 
+> **v2 "Premium 3D" (2026-12-10, ADR-0009)** substitui as cores e as formas da v1 descritas abaixo. Mantêm-se inalterados os princípios de segurança (§4), a acessibilidade e a estrutura dos ecrãs.
+>
+> - **Base**: escuro `#07080C`; cartões de vidro com fundo `#C712151C` + rebordo em gradiente (branco → violeta); raio 20 (cartões), 18 (pílulas).
+> - **Texto**: `#F2F4F8` / `#A3ABBC` / `#8A93A6`. Contraste no pior caso (cartão sobre halo violeta): 16,0 / 7,7 / 5,7.
+> - **Acento**: laranja `#FF6A2B` (gradiente `#FF9A5C→#FF5A1F`), com texto `#14100D` (6,6:1). Perigo `#FF6B85`; seguro `#5EEAD4`; rever `#FFC857`; protegido `#A8B3C7`.
+> - **Grupos**: pessoais `#3D8BFF`, aplicações `#00C2A8`, VMs `#A26BFF`, caches `#FFB020`, temporários `#FF4D6D`, sistema `#7C8799`.
+> - **Efeitos**:
+>   - fundo com halos que derivam e chão de pontos em perspetiva em movimento;
+>   - prato holográfico 3D a rodar, com etiquetas flutuantes;
+>   - reflexo especular que varre os cartões ao passar o rato;
+>   - botões com halo ao passar o rato e "afundamento" ao clicar.
+>
+>   Tudo isto desliga com "Mostrar animações" desativado ou em alto contraste.
+>
+> A secção 1 ("o que evitamos") mantém-se para os clichés que continuam fora: emojis, texto de marketing, cor sem significado.
+
 Objetivo: uma ferramenta de engenharia **sóbria, densa em informação e calma**. Deve parecer um utilitário profissional (na linha das ferramentas Sysinternals ou de um IDE), não uma demo.
 
 ## 1. O que evitamos (sinais de "app feita por IA")

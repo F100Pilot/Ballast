@@ -266,12 +266,12 @@
                             <Border Margin="0,0,0,10" Padding="16,14" CornerRadius="{StaticResource Radius}" BorderThickness="1">
                                 <Border.Style>
                                     <Style TargetType="Border">
-                                        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+                                        <Setter Property="Background" Value="{StaticResource GlassBrush}" />
                                         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsSelected}" Value="True">
                                                 <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                                                <Setter Property="Background" Value="#FBFDFD" />
+                                                <Setter Property="Background" Value="{StaticResource AccentSubtleBrush}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -446,7 +446,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Button.Style>
-                                        <TextBlock Foreground="White" Text="{Binding ExecuteLabel}" />
+                                        <TextBlock Foreground="{StaticResource OnAccentBrush}" Text="{Binding ExecuteLabel}" />
                                     </Button>
                                     <CheckBox IsChecked="{Binding Acknowledged}" VerticalAlignment="Center"
                                               Content="Revi a lista e percebo o que vai acontecer." />
@@ -492,7 +492,7 @@
                                                                 <StackPanel Orientation="Horizontal" Visibility="{Binding IsConfirming, Converter={StaticResource VisibleWhen}}">
                                                                     <Button Style="{StaticResource Button.Ghost}" Content="Cancelar" Command="{Binding CancelTerminateCommand}" Margin="0,0,6,0" />
                                                                     <Button Style="{StaticResource Button.Danger}" Command="{Binding ConfirmTerminateCommand}">
-                                                                        <TextBlock Foreground="White" Text="{Binding Pid, StringFormat=Terminar PID {0}}" />
+                                                                        <TextBlock Foreground="{StaticResource OnAccentBrush}" Text="{Binding Pid, StringFormat=Terminar PID {0}}" />
                                                                     </Button>
                                                                 </StackPanel>
                                                             </StackPanel>
@@ -538,20 +538,20 @@
         </ScrollViewer>
 
         <!-- Action bar -->
-        <Border Grid.Row="3" Margin="-32,0" Padding="32,12" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+        <Border Grid.Row="3" Margin="0,0,0,12" Padding="20,10" CornerRadius="{StaticResource RadiusCard}" Background="{StaticResource GlassBrush}" BorderBrush="{StaticResource GlassRimBrush}" BorderThickness="1">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Style="{StaticResource Button.Secondary}" Content="Voltar" Command="{Binding BackCommand}" IsCancel="True" Margin="0,0,8,0" ToolTip="Esc" />
                     <Button Style="{StaticResource Button.Primary}" Command="{Binding PreviewCommand}" IsDefault="False"
                             Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Choose}">
                         <StackPanel Orientation="Horizontal">
-                            <Path Style="{StaticResource Icon}" Data="{StaticResource IconEye}" Stroke="White" />
-                            <TextBlock Margin="8,0,0,0" Foreground="White" Text="Pré-visualizar (dry-run)" />
+                            <Path Style="{StaticResource Icon}" Data="{StaticResource IconEye}" Stroke="{StaticResource OnAccentBrush}" />
+                            <TextBlock Margin="8,0,0,0" Foreground="{StaticResource OnAccentBrush}" Text="Pré-visualizar (dry-run)" />
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource Button.Primary}" Command="{Binding ToConfirmCommand}" IsDefault="False"
                             Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Review}">
-                        <TextBlock Foreground="White" Text="Continuar para confirmação" />
+                        <TextBlock Foreground="{StaticResource OnAccentBrush}" Text="Continuar para confirmação" />
                     </Button>
                     <Button Style="{StaticResource Button.Secondary}" Command="{Binding FinishCommand}" Content="Ver resumo"
                             Visibility="{Binding Step, Converter={StaticResource EnumVisible}, ConverterParameter=Confirm}" />

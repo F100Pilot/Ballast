@@ -14,8 +14,8 @@
                     <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource Button.Primary}" Command="{Binding ExportCommand}">
                             <StackPanel Orientation="Horizontal">
-                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconReport}" Stroke="White" />
-                                <TextBlock Margin="8,0,0,0" Foreground="White" Text="Exportar HTML e TXT" />
+                                <Path Style="{StaticResource Icon}" Data="{StaticResource IconReport}" Stroke="{StaticResource OnAccentBrush}" />
+                                <TextBlock Margin="8,0,0,0" Foreground="{StaticResource OnAccentBrush}" Text="Exportar HTML e TXT" />
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource Button.Ghost}" Margin="8,0,0,0" Content="Abrir pasta" Command="{Binding OpenReportCommand}" />

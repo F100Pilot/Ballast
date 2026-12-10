@@ -49,9 +49,9 @@ public sealed class Treemap : FrameworkElement
         }
 
         _rects = SquarifiedTreemap.Layout(items.Select(i => i.Value).ToList(), new LayoutRect(0, 0, ActualWidth, ActualHeight));
-        var gap = new Pen(Brushes.White, 2);
+        var gap = new Pen(new SolidColorBrush(Color.FromRgb(0x07, 0x08, 0x0C)), 2);
         gap.Freeze();
-        var hoverPen = new Pen(new SolidColorBrush(Color.FromRgb(0x1D, 0x1C, 0x1A)), 2);
+        var hoverPen = new Pen(Brushes.White, 2);
         hoverPen.Freeze();
         for (var i = 0; i < items.Count; i++)
         {
@@ -62,7 +62,7 @@ public sealed class Treemap : FrameworkElement
             }
 
             var rect = new Rect(r.X, r.Y, r.Width, r.Height);
-            drawingContext.DrawRectangle(items[i].Brush, gap, rect);
+            drawingContext.DrawRoundedRectangle(items[i].Brush, gap, rect, 6, 6);
             if (i == _hover)
             {
                 rect.Inflate(-2, -2);

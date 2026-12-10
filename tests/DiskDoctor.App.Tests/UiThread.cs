@@ -39,6 +39,7 @@ internal static class UiThread
         var thread = new Thread(() =>
         {
             dispatcher = Dispatcher.CurrentDispatcher;
+            DiskDoctor.App.Effects.Motion.ForcedOff = true; // deterministic frames for screenshots
             var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             app.InitializeComponent();
             PresentationTraceSources.Refresh();

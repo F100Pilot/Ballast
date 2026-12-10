@@ -64,10 +64,10 @@ public static class Palette
 
     private static Color Fallback(string key) => key switch
     {
-        "AccentColor" => Color.FromRgb(0x1F, 0x5C, 0x66),
-        "DangerColor" => Color.FromRgb(0xA3, 0x37, 0x2A),
-        "SafeColor" => Color.FromRgb(0x2E, 0x6B, 0x47),
-        "ReviewColor" => Color.FromRgb(0x8A, 0x5A, 0x0B),
+        "AccentColor" => Color.FromRgb(0xFF, 0x6A, 0x2B),
+        "DangerColor" => Color.FromRgb(0xFF, 0x6B, 0x85),
+        "SafeColor" => Color.FromRgb(0x5E, 0xEA, 0xD4),
+        "ReviewColor" => Color.FromRgb(0xFF, 0xC8, 0x57),
         _ => Color.FromRgb(0x8A, 0x86, 0x80),
     };
 }

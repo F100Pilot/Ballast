@@ -64,7 +64,7 @@ public sealed class BlockMap : FrameworkElement
         }
 
         var cell = CellSize(ActualWidth);
-        var dim = new SolidColorBrush(Color.FromArgb(0x99, 0xFF, 0xFF, 0xFF));
+        var dim = new SolidColorBrush(Color.FromArgb(0xB3, 0x07, 0x08, 0x0C));
         dim.Freeze();
         for (var i = 0; i < k; i++)
         {

@@ -3,6 +3,12 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/). Versões: [SemVer](https://semver.org/lang/pt-PT/).
 
 ## [Unreleased]
+### Changed
+- Nova direção visual "Premium 3D" (ADR-0009):
+  - tema escuro com cartões de vidro, botões em pílula com halo ao passar o rato e ao clicar, e reflexo especular nos cartões;
+  - fundo animado (halos e chão de pontos em perspetiva) e menu flutuante;
+  - prato holográfico 3D no lugar do donut.
+- Os efeitos de movimento desligam com "Mostrar animações" desativado, em alto contraste ou com `DISKDOCTOR_NO_MOTION`.
 
 ## [0.1.0] - 2026-12-10
 ### Added
