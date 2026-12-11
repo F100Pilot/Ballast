@@ -19,11 +19,13 @@ public enum Section
 public sealed class MainViewModel : ObservableObject, IDisposable
 {
     private Section _section;
+    private DriveMonitor? _drives;
+    private DeletionWatcher? _deletions;
 
     public MainViewModel(DiskDoctorService service)
     {
         Service = service;
-        Session = new SessionState();
+        Session = new SessionState { Suggest = service.Suggest };
         Analysis = new AnalysisViewModel(service, Session, paths => _ = CleanSelectionAsync(paths));
         Overview = new OverviewViewModel(service, Session, root =>
         {
@@ -74,7 +76,31 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         set => Set(ref _section, value);
     }
 
-    public void Dispose() => Analysis.Dispose();
+    /// <summary>Starts live drive capacity and deletion tracking (real app only; tests drive the view models directly).</summary>
+    public void StartLiveUpdates()
+    {
+        _drives ??= new DriveMonitor(Service.GetDrives);
+        _drives.Changed += (_, drives) =>
+        {
+            Overview.UpdateDrives(drives);
+            Analysis.UpdateDrives(drives);
+        };
+        _drives.Start(Service.GetDrives());
+
+        // The demo's tree is simulated: real deletions on this PC must not touch it.
+        if (!Service.IsDemo)
+        {
+            _deletions ??= new DeletionWatcher(Session.ApplyRemovalsAsync);
+            Session.ScanCompleted += (_, _) => _deletions.Watch(Session.LastScan?.Root.FullPath);
+        }
+    }
+
+    public void Dispose()
+    {
+        _drives?.Dispose();
+        _deletions?.Dispose();
+        Analysis.Dispose();
+    }
 
     private async Task CleanSelectionAsync(IReadOnlyList<string> paths)
     {

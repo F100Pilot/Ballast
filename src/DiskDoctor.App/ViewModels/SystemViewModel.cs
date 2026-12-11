@@ -18,6 +18,7 @@ public sealed class SystemViewModel : ObservableObject
     {
         _session = session;
         session.ScanCompleted += (_, _) => Refresh();
+        session.ScanUpdated += (_, _) => Refresh();
         Refresh();
     }
 

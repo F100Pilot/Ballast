@@ -8,7 +8,7 @@ namespace DiskDoctor.Domain.Scanning;
 /// </summary>
 public sealed class ScanNode
 {
-    private readonly List<ScanNode> _children = [];
+    private List<ScanNode> _children = [];
     private List<FileItem> _topFiles = [];
     private readonly long[] _kindBytes = new long[ContentKinds.Count];
 
@@ -80,6 +80,11 @@ public sealed class ScanNode
     }
 
     internal void SetTopFiles(List<FileItem> files) => _topFiles = files;
+
+    // Copy-on-write so readers enumerating the old list (e.g. a breakdown on a worker thread) never see it change.
+    internal void RemoveChild(ScanNode child) => _children = _children.Where(c => !ReferenceEquals(c, child)).ToList();
+
+    internal void RemoveTopFile(FileItem file) => _topFiles = _topFiles.Where(f => !ReferenceEquals(f, file)).ToList();
 
     internal void SortChildren() => _children.Sort((a, b) => b.ApparentBytes.CompareTo(a.ApparentBytes));
 }

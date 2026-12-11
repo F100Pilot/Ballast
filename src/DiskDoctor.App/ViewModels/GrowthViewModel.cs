@@ -12,6 +12,9 @@ namespace DiskDoctor.App.ViewModels;
 public sealed record SnapshotOption(SnapshotHeader Header)
 {
     public string Label => Header.FinishedUtc.ToLocalTime().ToString("d MMM yyyy, HH:mm", CultureInfo.GetCultureInfo("pt-PT"));
+
+    /// <summary>The ComboBox selection box falls back to ToString(); never show the record dump.</summary>
+    public override string ToString() => Label;
 }
 
 public sealed record DeltaRow(string Path, string Delta, double GrowFraction, double ShrinkFraction, string Status);

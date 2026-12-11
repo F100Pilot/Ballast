@@ -1,6 +1,7 @@
 <UserControl x:Class="DiskDoctor.App.Views.GrowthView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource TextPrimaryBrush}"
              xmlns:c="clr-namespace:DiskDoctor.App.Charts">
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel Margin="32,28,32,32">

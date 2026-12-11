@@ -202,8 +202,11 @@ public sealed class CategoryReviewViewModel : ObservableObject
     private string _typed = string.Empty;
     private bool _permanent;
 
-    public CategoryReviewViewModel(CategoryPlan plan, DiskDoctorService service)
+    private readonly Action<CategoryExecutionResult>? _executed;
+
+    public CategoryReviewViewModel(CategoryPlan plan, DiskDoctorService service, Action<CategoryExecutionResult>? executed = null)
     {
+        _executed = executed;
         Plan = plan;
         _service = service;
         _gate = new ConfirmationGate(service.Time);
@@ -385,6 +388,7 @@ public sealed class CategoryReviewViewModel : ObservableObject
         var mode = Permanent ? DeletionMode.Permanent : DeletionMode.RecycleBin;
         var result = await _service.ExecuteAsync(Plan, SelectedPaths, mode, CancellationToken.None).ConfigureAwait(true);
         Result = result;
+        _executed?.Invoke(result);
         Lockers.Clear();
         if (result.Outcome == CategoryOutcome.Blocked)
         {
@@ -561,7 +565,7 @@ public sealed class CleanupViewModel : ObservableObject
             {
                 BusyText = $"A preparar a pré-visualização: {card.Name}…";
                 var plan = await Task.Run(() => _service.PlanAsync(card.Rule, CancellationToken.None)).ConfigureAwait(true);
-                var category = new CategoryReviewViewModel(plan, _service);
+                var category = new CategoryReviewViewModel(plan, _service, r => _ = _session.ApplyCleanupAsync(r));
                 category.PropertyChanged += (_, _) => CommandManager.InvalidateRequerySuggested();
                 Categories.Add(category);
             }
@@ -590,7 +594,7 @@ public sealed class CleanupViewModel : ObservableObject
         {
             var plan = await Task.Run(() => _service.PlanAsync(ManualSelection.Create(paths), CancellationToken.None)).ConfigureAwait(true);
             Categories.Clear();
-            var category = new CategoryReviewViewModel(plan, _service);
+            var category = new CategoryReviewViewModel(plan, _service, r => _ = _session.ApplyCleanupAsync(r));
             category.PropertyChanged += (_, _) => CommandManager.InvalidateRequerySuggested();
             Categories.Add(category);
             GoTo(WizardStep.Review);

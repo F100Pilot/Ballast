@@ -50,6 +50,7 @@ public sealed class LargeFilesViewModel : ObservableObject
         CleanSelectionCommand = new DiskDoctor.App.Mvvm.RelayCommand(() => _cleanSelection?.Invoke(SelectedPaths), () => _cleanSelection is not null && SelectedPaths.Count > 0);
         _session = session;
         session.ScanCompleted += (_, _) => Refresh();
+        session.ScanUpdated += (_, _) => Refresh();
         Refresh();
     }
 

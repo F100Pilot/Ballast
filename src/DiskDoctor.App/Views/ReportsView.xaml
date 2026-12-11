@@ -1,6 +1,7 @@
 <UserControl x:Class="DiskDoctor.App.Views.ReportsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource TextPrimaryBrush}">
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel Margin="32,28,32,32" MaxWidth="920" HorizontalAlignment="Left">
             <TextBlock Style="{StaticResource Text.Title}" Text="Relatórios e agendamento" />

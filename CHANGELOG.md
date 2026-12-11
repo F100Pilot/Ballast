@@ -17,6 +17,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/). Versões: 
   - **Ficheiros grandes**: coluna "% do disco";
   - **Limpeza**: percentagem do disco que cada sugestão recupera.
 - Percentagens muito pequenas aparecem como "< 0,1 %".
+- **Atualização em tempo real**:
+  - capacidade dos discos (livre, usado, %, alerta < 10 %) lida a cada 2 s, sem piscar e mantendo a seleção; pausa com a janela minimizada; discos ligados ou retirados aparecem e desaparecem;
+  - ficheiros e pastas apagados (pelo DiskDoctor ou por outro programa, por exemplo o Explorador) saem da Análise, de Ficheiros grandes, das sugestões e dos totais sem nova análise. Se a pasta aberta for apagada, a Análise sobe para a pasta mais próxima que ainda existe.
+
+### Fixed
+- Textos pretos ilegíveis no fundo escuro (por exemplo os caminhos de "Onde o espaço mudou"): todos os textos herdam agora a cor clara do tema.
+- Os seletores de comparação de Crescimento mostravam "SnapshotOption { Header… }" em vez da data.
 
 ## [0.2.0] - 2026-12-11
 ### Performance

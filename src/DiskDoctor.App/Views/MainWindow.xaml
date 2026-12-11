@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:DiskDoctor.App.Views"
         Title="DiskDoctor" Icon="/DiskDoctor;component/Assets/DiskDoctor.ico" Width="1360" Height="880" MinWidth="1100" MinHeight="680"
-        WindowStartupLocation="CenterScreen" Background="{StaticResource BgBrush}"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource BgBrush}" Foreground="{StaticResource TextPrimaryBrush}"
         FontFamily="{StaticResource UiFont}" FontSize="{StaticResource FontBody}"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
     <Window.InputBindings>

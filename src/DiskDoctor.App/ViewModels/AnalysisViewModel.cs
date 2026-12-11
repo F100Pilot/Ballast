@@ -67,8 +67,26 @@ public sealed class TreeRowViewModel : ObservableObject
 }
 
 /// <summary>An analysable root in the picker: drive (with its name and free space) or a chosen folder.</summary>
-public sealed record RootOption(string Path, string Title, string Detail)
+public sealed class RootOption(string path, string title, string detail) : ObservableObject
 {
+    private string _title = title;
+    private string _detail = detail;
+
+    public string Path { get; } = path;
+
+    public string Title
+    {
+        get => _title;
+        set => Set(ref _title, value);
+    }
+
+    /// <summary>Free space, updated live for drives.</summary>
+    public string Detail
+    {
+        get => _detail;
+        set => Set(ref _detail, value);
+    }
+
     public override string ToString() => Title;
 }
 
@@ -117,6 +135,7 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
         _selectedRoot = Roots.FirstOrDefault(r => WinPath.AreSame(r.Path, _root)) ?? Roots.FirstOrDefault();
         PickFolderCommand = new RelayCommand(PickFolder, () => !IsScanning);
         session.ScanCompleted += (_, _) => Current ??= session.LastScan?.Root;
+        session.ScanUpdated += (_, _) => OnScanUpdated();
         if (session.LastScan is { } last)
         {
             Current = last.Root;
@@ -204,12 +223,40 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
         }
     }
 
-    private static RootOption ToOption(DiskDoctor.Domain.FileSystem.DriveStatus d)
+    /// <summary>Live drive reading: refreshes names and free space in place; adds new drives, drops removed ones (never the selected one).</summary>
+    public void UpdateDrives(IReadOnlyList<DiskDoctor.Domain.FileSystem.DriveStatus> drives)
+    {
+        var ready = drives.Where(d => d.IsReady).ToList();
+        foreach (var d in ready)
+        {
+            var option = Roots.FirstOrDefault(r => WinPath.AreSame(r.Path, d.Root));
+            if (option is null)
+            {
+                Roots.Add(ToOption(d));
+            }
+            else
+            {
+                option.Title = TitleOf(d);
+                option.Detail = DetailOf(d);
+            }
+        }
+
+        foreach (var gone in Roots.Where(r => WinPath.IsRoot(r.Path) && !ready.Any(d => WinPath.AreSame(d.Root, r.Path)) && !ReferenceEquals(r, _selectedRoot)).ToList())
+        {
+            Roots.Remove(gone);
+        }
+    }
+
+    private static RootOption ToOption(DiskDoctor.Domain.FileSystem.DriveStatus d) => new(d.Root, TitleOf(d), DetailOf(d));
+
+    private static string TitleOf(DiskDoctor.Domain.FileSystem.DriveStatus d)
     {
         var letter = d.Root.TrimEnd('\\');
-        var title = string.IsNullOrWhiteSpace(d.Label) ? letter : $"{letter}  {d.Label}";
-        return new RootOption(d.Root, title, $"{ByteFormatter.Format(d.FreeBytes)} livres de {ByteFormatter.Format(d.TotalBytes)}");
+        return string.IsNullOrWhiteSpace(d.Label) ? letter : $"{letter}  {d.Label}";
     }
+
+    private static string DetailOf(DiskDoctor.Domain.FileSystem.DriveStatus d) =>
+        $"{ByteFormatter.Format(d.FreeBytes)} livres de {ByteFormatter.Format(d.TotalBytes)}";
 
     private void PickFolder()
     {
@@ -360,6 +407,27 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
 
         ProgressText = $"{ByteFormatter.FormatCount(_progress.FilesScanned)} ficheiros · {ByteFormatter.Format(_progress.BytesScanned)} · {_clock.Elapsed:mm\\:ss}";
         CurrentPath = _progress.CurrentPath;
+    }
+
+    /// <summary>Deleted items leave the view; if the open folder itself is gone, go up to the nearest one that still exists.</summary>
+    private void OnScanUpdated()
+    {
+        var scan = _session.LastScan;
+        var node = Current;
+        while (node is not null && scan is not null && !ReferenceEquals(scan.Find(node.FullPath), node))
+        {
+            node = node.Parent;
+        }
+
+        if (!ReferenceEquals(node, Current))
+        {
+            Current = node ?? scan?.Root;
+            return;
+        }
+
+        Rebuild();
+        OnPropertyChanged(nameof(CurrentSize));
+        OnPropertyChanged(nameof(CleanSelectionLabel));
     }
 
     private void Rebuild()

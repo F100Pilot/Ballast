@@ -17,8 +17,21 @@ public sealed record LegendItem(string Label, Brush Brush, string Size, string S
 public sealed class DriveCardViewModel(DriveStatus drive, Action<DriveCardViewModel> select) : ObservableObject
 {
     private bool _isSelected;
+    private DriveStatus _drive = drive;
 
-    public DriveStatus Drive { get; } = drive;
+    public DriveStatus Drive => _drive;
+
+    /// <summary>Live capacity update: same card, new figures (no flicker, selection kept).</summary>
+    public void Update(DriveStatus status)
+    {
+        if (_drive == status)
+        {
+            return;
+        }
+
+        _drive = status;
+        OnPropertyChanged(string.Empty); // every figure derives from Drive
+    }
 
     public string Title => Drive.IsReady ? $"{Drive.Root.TrimEnd('\\')}  {Drive.Label}".Trim() : Drive.Root.TrimEnd('\\');
 
@@ -65,6 +78,7 @@ public sealed class OverviewViewModel : ObservableObject
     private string _reclaimableNote = "Analisa a unidade para estimar.";
     private string _growth = "—";
     private string _growthNote = string.Empty;
+    private DriveStatus? _composedFrom; // the reading the composition was drawn from
 
     public OverviewViewModel(DiskDoctorService service, SessionState session, Action<string> analyze)
     {
@@ -73,6 +87,11 @@ public sealed class OverviewViewModel : ObservableObject
         AnalyzeCommand = new RelayCommand(() => analyze(Selected?.Drive.Root ?? @"C:\"), () => Selected?.IsReady == true);
         RefreshCommand = new RelayCommand(Refresh);
         session.ScanCompleted += (_, _) => Refresh();
+        session.ScanUpdated += (_, _) =>
+        {
+            UpdateKpis();
+            _ = BuildCompositionAsync();
+        };
         Refresh();
     }
 
@@ -143,11 +162,42 @@ public sealed class OverviewViewModel : ObservableObject
 
     public string BlockLegend { get; private set; } = string.Empty;
 
-    public void Refresh()
+    /// <summary>
+    /// Applies a live drive reading. Cards update in place; only a drive appearing or disappearing rebuilds the list.
+    /// The composition is redrawn when the selected drive moves by at least one block of the map (1/480 of the volume).
+    /// </summary>
+    public void UpdateDrives(IReadOnlyList<DriveStatus> drives)
+    {
+        var shown = drives.Where(IsShown).ToList();
+        if (shown.Count != Drives.Count || shown.Where((d, i) => !WinPath.AreSame(d.Root, Drives[i].Drive.Root)).Any())
+        {
+            Refresh(shown);
+            return;
+        }
+
+        for (var i = 0; i < shown.Count; i++)
+        {
+            Drives[i].Update(shown[i]);
+        }
+
+        OnPropertyChanged(nameof(AnyLowDrive));
+        OnPropertyChanged(nameof(LowDriveMessage));
+        if (Selected?.Drive is { } now && _composedFrom is { } drawn && now != drawn
+            && (now.IsReady != drawn.IsReady || Math.Abs(now.FreeBytes - drawn.FreeBytes) >= Math.Max(1, now.TotalBytes / 480)))
+        {
+            _ = BuildCompositionAsync();
+        }
+    }
+
+    public void Refresh() => Refresh(_service.GetDrives().Where(IsShown).ToList());
+
+    private static bool IsShown(DriveStatus d) => d.Kind is DriveKind.Fixed or DriveKind.Removable or DriveKind.Optical;
+
+    private void Refresh(IReadOnlyList<DriveStatus> drives)
     {
         var previous = Selected?.Drive.Root;
         Drives.Clear();
-        foreach (var drive in _service.GetDrives().Where(d => d.Kind is DriveKind.Fixed or DriveKind.Removable or DriveKind.Optical))
+        foreach (var drive in drives)
         {
             Drives.Add(new DriveCardViewModel(drive, card => Selected = card));
         }
@@ -194,6 +244,7 @@ public sealed class OverviewViewModel : ObservableObject
             Legend.Add(new LegendItem(Palette.GroupLabel(s.Group), Palette.Group(s.Group), ByteFormatter.Format(s.Bytes), ByteFormatter.FormatPercent(s.Bytes / total)));
         }
 
+        _composedFrom = drive;
         BlockLegend = $"Cada bloco ≈ {ByteFormatter.Format(drive.TotalBytes / 480)} (1/480 do volume). Representação proporcional, não a posição física dos clusters.";
         OnPropertyChanged(nameof(BlockLegend));
     }

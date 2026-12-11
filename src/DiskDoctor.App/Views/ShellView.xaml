@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:DiskDoctor.App.Views"
              xmlns:c="clr-namespace:DiskDoctor.App.Charts"
-             Background="Transparent" FontFamily="{StaticResource UiFont}" FontSize="{StaticResource FontBody}"
+             Background="Transparent" Foreground="{StaticResource TextPrimaryBrush}" FontFamily="{StaticResource UiFont}" FontSize="{StaticResource FontBody}"
              TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
     <Grid>
         <Grid.ColumnDefinitions>

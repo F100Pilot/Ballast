@@ -49,6 +49,7 @@ public partial class App : Application
         var window = new MainWindow { DataContext = _main };
         MainWindow = window;
         window.Show();
+        _main.StartLiveUpdates();
     }
 
     protected override void OnExit(ExitEventArgs e)
