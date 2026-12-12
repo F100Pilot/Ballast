@@ -162,9 +162,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           HAS_NOTES: ${{ steps.notes.outputs.has_notes }}
+        # The tag may come from GitHub's "Draft a new release" form, which creates the release first: then only attach the zip.
         run: |
-          if [ "$HAS_NOTES" = "true" ]; then
-            gh release create "$TAG" "DiskDoctor-${TAG}-win-x64.zip" --title "DiskDoctor ${TAG}" --notes-file release-notes.md
+          zip="DiskDoctor-${TAG}-win-x64.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$zip" --clobber
+            if [ "$HAS_NOTES" = "true" ]; then gh release edit "$TAG" --notes-file release-notes.md; fi
+          elif [ "$HAS_NOTES" = "true" ]; then
+            gh release create "$TAG" "$zip" --title "DiskDoctor ${TAG}" --notes-file release-notes.md
           else
-            gh release create "$TAG" "DiskDoctor-${TAG}-win-x64.zip" --title "DiskDoctor ${TAG}" --generate-notes
+            gh release create "$TAG" "$zip" --title "DiskDoctor ${TAG}" --generate-notes
           fi
