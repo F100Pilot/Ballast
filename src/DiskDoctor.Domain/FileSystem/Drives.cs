@@ -26,3 +26,22 @@ public interface IDriveProvider
 {
     IReadOnlyList<DriveStatus> GetDrives();
 }
+
+/// <summary>Text of the "pouco espaço" notification raised by the scheduled scan; null when no drive is below 10 %.</summary>
+public static class LowSpaceAlert
+{
+    public const string Title = "DiskDoctor: pouco espaço em disco";
+
+    public static string? Build(IEnumerable<DriveStatus> drives)
+    {
+        ArgumentNullException.ThrowIfNull(drives);
+        var low = drives.Where(d => d.IsLowOnSpace).OrderBy(d => d.FreeFraction).ToList();
+        if (low.Count == 0)
+        {
+            return null;
+        }
+
+        var parts = low.Select(d => $"{d.Root.TrimEnd('\\')} tem {Common.ByteFormatter.Format(d.FreeBytes)} livres ({Common.ByteFormatter.FormatPercent(d.FreeFraction)})");
+        return string.Join("; ", parts) + ". Abre o DiskDoctor para ver o que ocupa espaço.";
+    }
+}

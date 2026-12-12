@@ -33,7 +33,9 @@ public partial class App : Application
         if (args.Contains("--headless", StringComparer.OrdinalIgnoreCase))
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            Shutdown(await RunHeadlessAsync(args).ConfigureAwait(true));
+            var code = await RunHeadlessAsync(args).ConfigureAwait(true);
+            await NotifyIfLowOnSpaceAsync().ConfigureAwait(true);
+            Shutdown(code);
             return;
         }
 
@@ -100,6 +102,32 @@ public partial class App : Application
         {
             ErrorLog.Write(ex);
             return 1;
+        }
+    }
+
+    /// <summary>
+    /// Scheduled scan: if a drive is below 10 % free, show one Windows notification (the app is closed, so the
+    /// in-app alert would never be seen). Runs on the UI thread because the notification icon needs a window handle.
+    /// </summary>
+    private static async Task NotifyIfLowOnSpaceAsync()
+    {
+        try
+        {
+            if (DiskDoctor.Domain.FileSystem.LowSpaceAlert.Build(new DiskDoctor.Infrastructure.Windows.DriveService().GetDrives()) is not { } text)
+            {
+                return;
+            }
+
+            var window = new System.Windows.Interop.WindowInteropHelper(new Window());
+            using var notifier = DiskDoctor.Infrastructure.Windows.TrayNotifier.Show(window.EnsureHandle(), DiskDoctor.Domain.FileSystem.LowSpaceAlert.Title, text, Environment.ProcessPath);
+            if (notifier is not null)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(15)).ConfigureAwait(true); // keep the icon while Windows shows the toast
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            ErrorLog.Write(ex);
         }
     }
 
