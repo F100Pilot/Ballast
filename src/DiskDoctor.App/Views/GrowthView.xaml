@@ -60,7 +60,8 @@
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Subtitle}" Text="{Binding TotalDelta, StringFormat=Total {0}}" Typography.NumeralAlignment="Tabular" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="Exportar CSV…" Command="{Binding ExportChangesCommand}" Margin="12,0,0,0" />
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Subtitle}" VerticalAlignment="Center" Text="{Binding TotalDelta, StringFormat=Total {0}}" Typography.NumeralAlignment="Tabular" />
                             <TextBlock Style="{StaticResource Text.Subtitle}" Text="Onde o espaço mudou" />
                         </DockPanel>
                         <TextBlock Style="{StaticResource Text.Meta}" Margin="0,2,0,10" TextWrapping="Wrap"
@@ -91,7 +92,10 @@
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Text.Subtitle}" Text="Ficheiros novos com mais de 100 MB" Margin="0,0,0,10" />
+                        <DockPanel Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="Exportar CSV…" Command="{Binding ExportNewFilesCommand}" Margin="12,0,0,0" />
+                            <TextBlock Style="{StaticResource Text.Subtitle}" Text="Ficheiros novos com mais de 100 MB" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </DockPanel>
                         <TextBlock Style="{StaticResource Text.Secondary}" Text="Nenhum." Visibility="{Binding NewFiles.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
                         <ItemsControl ItemsSource="{Binding NewFiles}" Focusable="False">
                             <ItemsControl.ItemTemplate>
@@ -109,6 +113,7 @@
                     </StackPanel>
                 </Border>
             </Grid>
+            <TextBlock Style="{StaticResource Text.Meta}" Margin="0,12,0,0" Text="{Binding ExportStatus}" Visibility="{Binding ExportStatus, Converter={StaticResource VisibleWhen}}" TextWrapping="Wrap" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

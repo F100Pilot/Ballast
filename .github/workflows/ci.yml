@@ -111,3 +111,60 @@ jobs:
           for id in $(gh api "repos/$REPO/actions/artifacts?per_page=100" --jq ".artifacts[] | select(.workflow_run.id != $KEEP) | .id"); do
             gh api -X DELETE "repos/$REPO/actions/artifacts/$id" && echo "deleted artifact $id" || true
           done
+
+  release:
+    name: Publish GitHub release
+    # Only for version tags (v*) pushed after a green Linux + Windows build; the cleanup job never runs for tags.
+    needs: [linux, windows]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the tag matches VersionPrefix in Directory.Build.props
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          prefix=$(sed -n 's|.*<VersionPrefix>\(.*\)</VersionPrefix>.*|\1|p' Directory.Build.props)
+          case "${TAG#v}" in
+            "$prefix"|"$prefix".*) ;;
+            *) echo "Tag $TAG does not match VersionPrefix $prefix"; exit 1 ;;
+          esac
+      - uses: actions/download-artifact@v7
+        with:
+          name: DiskDoctor-win-x64
+          path: release
+      - name: Zip the executable
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd release
+          zip "../DiskDoctor-${TAG}-win-x64.zip" DiskDoctor.exe
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="${TAG#v}"
+          awk -v h="## [$version]" '
+            index($0, h) == 1 { found = 1; next }
+            found && index($0, "## [") == 1 { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if grep -q '[^[:space:]]' release-notes.md; then
+            echo "has_notes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_notes=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          HAS_NOTES: ${{ steps.notes.outputs.has_notes }}
+        run: |
+          if [ "$HAS_NOTES" = "true" ]; then
+            gh release create "$TAG" "DiskDoctor-${TAG}-win-x64.zip" --title "DiskDoctor ${TAG}" --notes-file release-notes.md
+          else
+            gh release create "$TAG" "DiskDoctor-${TAG}-win-x64.zip" --title "DiskDoctor ${TAG}" --generate-notes
+          fi
