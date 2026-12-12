@@ -32,6 +32,7 @@ public sealed class DiskDoctorService
         _executor = new CleanupExecutor(DenyList, backend.Canonicalizer, backend.Reader, backend.Locks, backend.Recycler, backend.Commands, backend.FreeSpace, backend.Log, backend.Time);
         _suggestions = new SuggestionEngine(backend.Rules, Matcher, backend.Time);
         _archives = backend.Archives is null ? null : new ExtractedArchiveDetector(backend.Archives, backend.Reader);
+        Duplicates = backend.Hasher is null ? null : new DiskDoctor.Domain.Duplicates.DuplicateFinder(backend.Reader, backend.Identity, backend.Hasher);
     }
 
     public static string AppVersion { get; } =
@@ -58,6 +59,12 @@ public sealed class DiskDoctorService
     public IReadOnlyList<string> RuleWarnings => _backend.RuleWarnings;
 
     public IScanScheduler Scheduler => _backend.Scheduler;
+
+    /// <summary>Duplicate finder; null when this backend cannot read file contents.</summary>
+    public DiskDoctor.Domain.Duplicates.DuplicateFinder? Duplicates { get; }
+
+    /// <summary>True when the path still exists (file or folder).</summary>
+    public bool Exists(string path) => _backend.Reader.GetEntry(path) is not null;
 
     /// <summary>US-8.1 elevated measurement; null when this build cannot start the helper.</summary>
     public DiskDoctor.Domain.SystemItems.ISystemProbe? SystemProbe => _backend.SystemProbe;

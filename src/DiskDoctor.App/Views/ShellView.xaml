@@ -62,40 +62,49 @@
                     <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+3" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
                 </Grid>
             </RadioButton>
-            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Crescimento (Ctrl+4)"
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Duplicados (Ctrl+4)"
+                         IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=Duplicates}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconCopies}" />
+                    <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Duplicados" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+4" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                </Grid>
+            </RadioButton>
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Crescimento (Ctrl+5)"
                          IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=Growth}">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <Path Style="{StaticResource Icon}" Data="{StaticResource IconTrend}" />
                     <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Crescimento" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+4" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+5" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
                 </Grid>
             </RadioButton>
-            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Limpeza (Ctrl+5)"
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Limpeza (Ctrl+6)"
                          IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=Cleanup}">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <Path Style="{StaticResource Icon}" Data="{StaticResource IconClean}" />
                     <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Limpeza" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+5" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+6" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
                 </Grid>
             </RadioButton>
-            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Sistema (Ctrl+6)"
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Sistema (Ctrl+7)"
                          IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=System}">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <Path Style="{StaticResource Icon}" Data="{StaticResource IconShield}" />
                     <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Sistema" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+6" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+7" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
                 </Grid>
             </RadioButton>
-            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Relatórios (Ctrl+7)"
+            <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Relatórios (Ctrl+8)"
                          IsChecked="{Binding Section, Converter={StaticResource EnumBool}, ConverterParameter=Reports}">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <Path Style="{StaticResource Icon}" Data="{StaticResource IconReport}" />
                     <TextBlock Grid.Column="1" Margin="12,0,0,0" Text="Relatórios" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+7" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Meta}" Text="Ctrl+8" FontWeight="Normal" VerticalAlignment="Center" Opacity="0.8" />
                 </Grid>
             </RadioButton>
                 </StackPanel>
@@ -107,6 +116,7 @@
             <v:OverviewView DataContext="{Binding Overview}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=Drives}" />
             <v:AnalysisView DataContext="{Binding Analysis}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=Analysis}" />
             <v:LargeFilesView DataContext="{Binding LargeFiles}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=LargeFiles}" />
+            <v:DuplicatesView DataContext="{Binding Duplicates}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=Duplicates}" />
             <v:GrowthView DataContext="{Binding Growth}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=Growth}" />
             <v:CleanupView DataContext="{Binding Cleanup}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=Cleanup}" />
             <v:SystemView DataContext="{Binding System}" Visibility="{Binding DataContext.Section, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource EnumVisible}, ConverterParameter=System}" />

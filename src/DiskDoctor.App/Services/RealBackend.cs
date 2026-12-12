@@ -37,7 +37,8 @@ public static class RealBackend
             paths.ReportsDirectory,
             IsDemo: false,
             SystemProbe: Environment.ProcessPath is { } exe ? new ElevatedSystemProbe(exe) : null,
-            Archives: new ArchiveLister());
+            Archives: new ArchiveLister(),
+            Hasher: new FileHasher());
     }
 
     /// <summary>Embedded rules plus an optional local override file; an invalid local file is ignored entirely.</summary>

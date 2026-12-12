@@ -37,4 +37,5 @@ public sealed record Backend(
     string ReportsDirectory,
     bool IsDemo,
     DiskDoctor.Domain.SystemItems.ISystemProbe? SystemProbe = null,
-    DiskDoctor.Domain.Suggestions.IArchiveLister? Archives = null);
+    DiskDoctor.Domain.Suggestions.IArchiveLister? Archives = null,
+    DiskDoctor.Domain.Duplicates.IFileHasher? Hasher = null);

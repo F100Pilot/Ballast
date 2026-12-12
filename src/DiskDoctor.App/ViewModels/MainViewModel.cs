@@ -10,6 +10,7 @@ public enum Section
     Drives,
     Analysis,
     LargeFiles,
+    Duplicates,
     Growth,
     Cleanup,
     System,
@@ -37,6 +38,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
         });
         LargeFiles = new LargeFilesViewModel(service, Session, paths => _ = CleanSelectionAsync(paths));
+        Duplicates = new DuplicatesViewModel(service, Session, paths => _ = CleanSelectionAsync(paths));
         Growth = new GrowthViewModel(service, Session);
         Cleanup = new CleanupViewModel(service, Session);
         System = new SystemViewModel(Session, service.SystemProbe);
@@ -55,6 +57,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public AnalysisViewModel Analysis { get; }
 
     public LargeFilesViewModel LargeFiles { get; }
+
+    public DuplicatesViewModel Duplicates { get; }
 
     public GrowthViewModel Growth { get; }
 
@@ -100,6 +104,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _drives?.Dispose();
         _deletions?.Dispose();
         System.Dispose();
+        Duplicates.Dispose();
         Analysis.Dispose();
     }
 

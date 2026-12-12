@@ -33,7 +33,7 @@ public static class DemoBackend
             fs, fs, commands, new DemoLocks(), new DemoRecycler(fs), drives, drives, new DemoCanonicalizer(fs), store,
             new InMemoryActionLog(), env, time, new DemoScheduler(), RuleLoader.LoadEmbedded(), [],
             @"C:\Users\paulo\AppData\Local\DiskDoctor", @"C:\Users\paulo\AppData\Local\DiskDoctor\logs",
-            Path.Combine(Path.GetTempPath(), "DiskDoctor-demo-reports"), IsDemo: true, SystemProbe: new DemoSystemProbe(), Archives: new DemoArchives(fs));
+            Path.Combine(Path.GetTempPath(), "DiskDoctor-demo-reports"), IsDemo: true, SystemProbe: new DemoSystemProbe(), Archives: new DemoArchives(fs), Hasher: new DemoHasher());
         SeedHistory(backend, fs, now);
         return backend;
     }
@@ -107,6 +107,11 @@ public static class DemoBackend
         fs.Add(u + @"\Downloads\dataset-coco-2017.7z", 19 * GB, Ago(150));
         fs.Spread(u + @"\Downloads\dataset-coco-2017", 19 * GB, 6, "jpg", Ago(150));
         fs.Add(u + @"\Downloads\VMware-workstation.exe", (long)(0.6 * GB), Ago(320));
+        fs.Add(u + @"\Videos\ferias-acores-2025.mp4", (long)(3.2 * GB), Ago(160));
+        fs.Add(u + @"\Downloads\ferias-acores-2025 (1).mp4", (long)(3.2 * GB), Ago(90));
+        fs.Add(u + @"\Desktop\ferias-acores-2025.mp4", (long)(3.2 * GB), Ago(60));
+        fs.Add(u + @"\Documents\IRS-2025.pdf", 4 * MB, Ago(200));
+        fs.Add(u + @"\Downloads\IRS-2025 (1).pdf", 4 * MB, Ago(199));
         fs.Add(u + @"\Downloads\fatura-novembro.pdf", 2 * MB, Ago(4));
         fs.Add(u + @"\Downloads\SDXL-lora-pack.rar", (long)(3.5 * GB), Ago(40));
         fs.AddCloudOnly(u + @"\OneDrive\Arquivo\backup-2022.zip", 25 * GB);
@@ -312,6 +317,21 @@ public static class DemoBackend
         public IReadOnlyList<string> FixedDriveRoots => [@"C:\", @"D:\"];
 
         public string? GetVariable(string name) => Vars.TryGetValue(name, out var v) ? v : null;
+    }
+
+    /// <summary>Simulated content: same size and same name (ignoring a " (n)" copy suffix) means same content.</summary>
+    private sealed class DemoHasher : DiskDoctor.Domain.Duplicates.IFileHasher
+    {
+        public string? Hash(string path, DiskDoctor.Domain.Duplicates.HashScope scope, CancellationToken cancellationToken)
+        {
+            var fileName = Path.GetFileName(path);
+            if (System.Text.RegularExpressions.Regex.IsMatch(fileName, @"^[a-z0-9]+-\d{3}\."))
+            {
+                return path.ToUpperInvariant(); // generated filler files: always unique content
+            }
+
+            return System.Text.RegularExpressions.Regex.Replace(fileName, @" \(\d+\)(?=\.[^.]+$)", string.Empty).ToUpperInvariant();
+        }
     }
 
     /// <summary>Lists an archive as exactly the content of its sibling folder, i.e. an archive that was extracted.</summary>

@@ -50,8 +50,8 @@
                     </StackPanel>
                     <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding ToggleRawCommand}" Content="Detalhes"
                             Visibility="{Binding RawOutput.Length, Converter={StaticResource VisibleWhen}}" />
-                    <TextBox Style="{x:Null}" IsReadOnly="True" Margin="0,6,0,0" MaxHeight="260" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                             FontFamily="Consolas" FontSize="11" Background="Transparent" Foreground="{StaticResource TextSecondaryBrush}" BorderThickness="0"
+                    <TextBox IsReadOnly="True" Margin="0,6,0,0" MaxHeight="260" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
                              Text="{Binding RawOutput, Mode=OneWay}" Visibility="{Binding ShowRaw, Converter={StaticResource VisibleWhen}}" />
                 </StackPanel>
             </Border>
