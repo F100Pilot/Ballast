@@ -75,6 +75,18 @@ public sealed class DiskDoctorService
 
     public IReadOnlyList<Suggestion> Suggest(ScanResult scan) => _suggestions.Build(scan);
 
+    /// <summary>Measures a finished scan and appends it to perf.jsonl (real scans only; the demo is not a measurement).</summary>
+    public ScanMetrics RecordMetrics(ScanResult result, ScanProgress progress, TimeSpan elapsed)
+    {
+        var metrics = ScanMetrics.From(result, progress, elapsed, new ScanOptions().DegreeOfParallelism);
+        if (!IsDemo)
+        {
+            PerfLog.Append(LogDirectory, metrics, AppVersion);
+        }
+
+        return metrics;
+    }
+
     public IReadOnlyList<UsageSlice> Breakdown(ScanResult scan, DriveStatus drive) =>
         UsageBreakdown.Compute(scan, Matcher, _backend.Environment, drive.TotalBytes, drive.FreeBytes);
 

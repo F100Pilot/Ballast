@@ -378,7 +378,9 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
         try
         {
             var result = await Task.Run(() => _service.ScanAsync(root, _progress, _cts.Token)).ConfigureAwait(true);
+            var scanTime = _clock.Elapsed;
             UpdateProgress();
+            var metrics = _service.RecordMetrics(result, _progress, scanTime);
             if (!result.IsComplete)
             {
                 StatusText = "Análise cancelada. Os resultados parciais não foram guardados.";
@@ -389,7 +391,7 @@ public sealed class AnalysisViewModel : ObservableObject, IDisposable
             await Task.Run(() => _service.SaveSnapshot(result)).ConfigureAwait(true);
             _session.Publish(result, suggestions);
             Current = result.Root;
-            StatusText = $"Concluída em {_clock.Elapsed:mm\\:ss}. Snapshot guardado.";
+            StatusText = $"Concluída: {metrics.Summary}. Snapshot guardado.";
         }
         finally
         {

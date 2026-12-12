@@ -64,12 +64,21 @@ public partial class App : Application
     {
         var index = Array.FindIndex(args, a => a.Equals("--scan", StringComparison.OrdinalIgnoreCase));
         var root = index >= 0 && index + 1 < args.Length ? args[index + 1] : @"C:\";
-        // Scheduled scans run in Windows background mode (low CPU and I/O priority) to stay unnoticeable.
-        DiskDoctor.Infrastructure.Windows.BackgroundMode.TryEnter();
+
+        // --benchmark: full speed (no background mode) so perf.jsonl measures NFR-2; otherwise low CPU and I/O priority.
+        var benchmark = args.Contains("--benchmark", StringComparer.OrdinalIgnoreCase);
+        if (!benchmark)
+        {
+            DiskDoctor.Infrastructure.Windows.BackgroundMode.TryEnter();
+        }
+
         try
         {
             var service = new DiskDoctorService(RealBackend.Create());
-            var result = await service.ScanAsync(root, new ScanProgress(), CancellationToken.None).ConfigureAwait(false);
+            var progress = new ScanProgress();
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var result = await service.ScanAsync(root, progress, CancellationToken.None).ConfigureAwait(false);
+            service.RecordMetrics(result, progress, clock.Elapsed);
             if (!result.IsComplete)
             {
                 return 2;
