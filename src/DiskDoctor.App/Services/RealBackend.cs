@@ -36,7 +36,8 @@ public static class RealBackend
             paths.LogsDirectory,
             paths.ReportsDirectory,
             IsDemo: false,
-            SystemProbe: Environment.ProcessPath is { } exe ? new ElevatedSystemProbe(exe) : null);
+            SystemProbe: Environment.ProcessPath is { } exe ? new ElevatedSystemProbe(exe) : null,
+            Archives: new ArchiveLister());
     }
 
     /// <summary>Embedded rules plus an optional local override file; an invalid local file is ignored entirely.</summary>

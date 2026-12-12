@@ -169,7 +169,7 @@ public sealed class CleanupPlanner
             .ToList();
         foreach (var pattern in rule.Paths)
         {
-            var expanded = rule.IsManual ? pattern : EnvironmentExpander.Expand(pattern, _environment);
+            var expanded = rule.IsManual || rule.LiteralPaths ? pattern : EnvironmentExpander.Expand(pattern, _environment);
             if (expanded is null)
             {
                 continue;

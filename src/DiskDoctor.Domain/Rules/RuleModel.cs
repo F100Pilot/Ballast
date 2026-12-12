@@ -89,6 +89,9 @@ public sealed record Rule
     /// </summary>
     public bool IsManual { get; init; }
 
+    /// <summary>Paths are exact file paths found by a detector (no %VAR% expansion); unlike manual rules, nothing starts selected.</summary>
+    public bool LiteralPaths { get; init; }
+
     /// <summary>True when the rule comes from the user's local override file.</summary>
     public bool IsLocal { get; init; }
 

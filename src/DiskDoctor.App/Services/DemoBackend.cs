@@ -33,7 +33,7 @@ public static class DemoBackend
             fs, fs, commands, new DemoLocks(), new DemoRecycler(fs), drives, drives, new DemoCanonicalizer(fs), store,
             new InMemoryActionLog(), env, time, new DemoScheduler(), RuleLoader.LoadEmbedded(), [],
             @"C:\Users\paulo\AppData\Local\DiskDoctor", @"C:\Users\paulo\AppData\Local\DiskDoctor\logs",
-            Path.Combine(Path.GetTempPath(), "DiskDoctor-demo-reports"), IsDemo: true, SystemProbe: new DemoSystemProbe());
+            Path.Combine(Path.GetTempPath(), "DiskDoctor-demo-reports"), IsDemo: true, SystemProbe: new DemoSystemProbe(), Archives: new DemoArchives(fs));
         SeedHistory(backend, fs, now);
         return backend;
     }
@@ -312,6 +312,39 @@ public static class DemoBackend
         public IReadOnlyList<string> FixedDriveRoots => [@"C:\", @"D:\"];
 
         public string? GetVariable(string name) => Vars.TryGetValue(name, out var v) ? v : null;
+    }
+
+    /// <summary>Lists an archive as exactly the content of its sibling folder, i.e. an archive that was extracted.</summary>
+    private sealed class DemoArchives(InMemoryFileSystem fs) : DiskDoctor.Domain.Suggestions.IArchiveLister
+    {
+        public bool Supports(string fileName) =>
+            fileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".7z", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".rar", StringComparison.OrdinalIgnoreCase);
+
+        public IReadOnlyList<DiskDoctor.Domain.Suggestions.ArchiveEntry>? List(string archivePath, CancellationToken cancellationToken)
+        {
+            var folder = archivePath[..archivePath.LastIndexOf('.')];
+            if (fs.GetEntry(folder) is not { IsDirectory: true })
+            {
+                return null;
+            }
+
+            var entries = new List<DiskDoctor.Domain.Suggestions.ArchiveEntry>();
+            void Walk(string dir, string relative)
+            {
+                foreach (var e in fs.Enumerate(dir))
+                {
+                    var rel = relative.Length == 0 ? e.Name : relative + "\\" + e.Name;
+                    entries.Add(new(rel, e.Length, e.IsDirectory));
+                    if (e.IsDirectory)
+                    {
+                        Walk(dir + "\\" + e.Name, rel);
+                    }
+                }
+            }
+
+            Walk(folder, string.Empty);
+            return entries;
+        }
     }
 
     /// <summary>Canned vssadmin/DISM output (English Windows), as the elevated helper would return it.</summary>

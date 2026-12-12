@@ -21,6 +21,7 @@ public sealed class DiskDoctorService
     private readonly CleanupPlanner _planner;
     private readonly CleanupExecutor _executor;
     private readonly SuggestionEngine _suggestions;
+    private readonly ExtractedArchiveDetector? _archives;
 
     public DiskDoctorService(Backend backend)
     {
@@ -30,6 +31,7 @@ public sealed class DiskDoctorService
         _planner = new CleanupPlanner(backend.Reader, backend.Identity, backend.Commands, DenyList, backend.Environment, backend.Time);
         _executor = new CleanupExecutor(DenyList, backend.Canonicalizer, backend.Reader, backend.Locks, backend.Recycler, backend.Commands, backend.FreeSpace, backend.Log, backend.Time);
         _suggestions = new SuggestionEngine(backend.Rules, Matcher, backend.Time);
+        _archives = backend.Archives is null ? null : new ExtractedArchiveDetector(backend.Archives, backend.Reader);
     }
 
     public static string AppVersion { get; } =
@@ -76,7 +78,14 @@ public sealed class DiskDoctorService
     public Task<ScanResult> ScanAsync(string root, ScanProgress progress, CancellationToken cancellationToken) =>
         new Scanner(_backend.Reader, _backend.Identity, _backend.Time).ScanAsync(root, new ScanOptions(), progress, cancellationToken);
 
-    public IReadOnlyList<Suggestion> Suggest(ScanResult scan) => _suggestions.Build(scan);
+    /// <summary>Rule-based suggestions plus already-extracted archives (US-5.3), which need to read archive listings.</summary>
+    public IReadOnlyList<Suggestion> Suggest(ScanResult scan)
+    {
+        var suggestions = _suggestions.Build(scan);
+        return _archives is not null && ExtractedArchiveDetector.ToSuggestion(_archives.Find(scan)) is { } archives
+            ? [.. suggestions, archives]
+            : suggestions;
+    }
 
     /// <summary>Measures a finished scan and appends it to perf.jsonl (real scans only; the demo is not a measurement).</summary>
     public ScanMetrics RecordMetrics(ScanResult result, ScanProgress progress, TimeSpan elapsed)
