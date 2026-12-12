@@ -33,7 +33,7 @@ public static class DemoBackend
             fs, fs, commands, new DemoLocks(), new DemoRecycler(fs), drives, drives, new DemoCanonicalizer(fs), store,
             new InMemoryActionLog(), env, time, new DemoScheduler(), RuleLoader.LoadEmbedded(), [],
             @"C:\Users\paulo\AppData\Local\DiskDoctor", @"C:\Users\paulo\AppData\Local\DiskDoctor\logs",
-            Path.Combine(Path.GetTempPath(), "DiskDoctor-demo-reports"), IsDemo: true);
+            Path.Combine(Path.GetTempPath(), "DiskDoctor-demo-reports"), IsDemo: true, SystemProbe: new DemoSystemProbe());
         SeedHistory(backend, fs, now);
         return backend;
     }
@@ -312,6 +312,27 @@ public static class DemoBackend
         public IReadOnlyList<string> FixedDriveRoots => [@"C:\", @"D:\"];
 
         public string? GetVariable(string name) => Vars.TryGetValue(name, out var v) ? v : null;
+    }
+
+    /// <summary>Canned vssadmin/DISM output (English Windows), as the elevated helper would return it.</summary>
+    private sealed class DemoSystemProbe : DiskDoctor.Domain.SystemItems.ISystemProbe
+    {
+        public async Task<DiskDoctor.Domain.SystemItems.SystemProbeResult> RunAsync(CancellationToken cancellationToken)
+        {
+            await Task.Delay(300, cancellationToken).ConfigureAwait(true);
+            const string Vss = "vssadmin 1.1 - Volume Shadow Copy Service administrative command-line tool\n(C) Copyright 2001-2013 Microsoft Corp.\n\n"
+                + "Shadow Copy Storage association\n   For volume: (C:)\\\\?\\Volume{6d1f8a2c}\\\n   Shadow Copy Storage volume: (C:)\\\\?\\Volume{6d1f8a2c}\\\n"
+                + "   Used Shadow Copy Storage space: 9.84 GB (3%)\n   Allocated Shadow Copy Storage space: 10.2 GB (3%)\n   Maximum Shadow Copy Storage space: 29.8 GB (10%)\n";
+            const string Dism = "Deployment Image Servicing and Management tool\nVersion: 10.0.26100.1\n\nComponent Store (WinSxS) information:\n\n"
+                + "Windows Explorer Reported Size of Component Store : 11.0 GB\n\nActual Size of Component Store : 10.6 GB\n\n"
+                + "    Shared with Windows : 6.12 GB\n    Backups and Disabled Features : 3.91 GB\n    Cache and Temporary Data :  612.40 MB\n\n"
+                + "Date of Last Cleanup : 2026-06-02 09:14:55\n\nNumber of Reclaimable Packages : 4\nComponent Store Cleanup Recommended : Yes\n\nThe operation completed successfully.\n";
+            return new(DiskDoctor.Domain.SystemItems.ProbeStatus.Completed,
+            [
+                new(DiskDoctor.Domain.SystemItems.ProbeCommand.ShadowStorageId, 0, Vss, string.Empty, false),
+                new(DiskDoctor.Domain.SystemItems.ProbeCommand.ComponentStoreId, 0, Dism, string.Empty, false),
+            ]);
+        }
     }
 
     private sealed class DemoDrives(InMemoryFileSystem fs) : IDriveProvider, IFreeSpaceProbe

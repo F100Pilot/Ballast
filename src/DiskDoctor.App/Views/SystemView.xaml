@@ -7,11 +7,52 @@
             <TextBlock Style="{StaticResource Text.Title}" Text="Sistema" />
             <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,4,0,16"
                        Text="Itens grandes que a app não apaga. Aqui só há sugestões: tu decides se e como as aplicas." />
-            <Border Style="{StaticResource Callout}" Margin="0,0,0,16">
-                <StackPanel Orientation="Horizontal">
-                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconShield}" Stroke="{StaticResource AccentBrush}" />
-                    <TextBlock Margin="10,0,0,0" Style="{StaticResource Text.Base}" TextWrapping="Wrap" MaxWidth="900"
-                               Text="A medição do WinSxS (DISM) e dos pontos de restauro (vssadmin) exige admin e está planeada (US-8.1). A app corre sempre sem admin." />
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button Style="{StaticResource Button.Secondary}" Margin="0,0,8,0" Command="{Binding CancelProbeCommand}" Content="Cancelar"
+                                    Visibility="{Binding IsProbing, Converter={StaticResource VisibleWhen}}" />
+                            <Button Style="{StaticResource Button.Primary}" Command="{Binding ProbeCommand}"
+                                    AutomationProperties.Name="Analisar itens de sistema, requer administrador">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Style="{StaticResource Icon}" Data="{StaticResource IconShield}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="Analisar itens de sistema (requer admin)" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Style="{StaticResource Text.Subtitle}" Text="Pontos de restauro e WinSxS" />
+                            <TextBlock Style="{StaticResource Text.Meta}" Margin="0,2,0,0" TextWrapping="Wrap"
+                                       Text="Só esta medição pede admin (UAC): um processo à parte corre vssadmin e DISM em modo de leitura e termina. A app continua sem admin e não altera nada." />
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Text.Secondary}" Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding ProbeStatus}" />
+                    <ItemsControl ItemsSource="{Binding ProbeFigures}" Focusable="False" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Width="250" Margin="0,4,16,4">
+                                    <TextBlock Style="{StaticResource Text.Label}" Text="{Binding Title}" />
+                                    <TextBlock Style="{StaticResource Text.Figure}" FontSize="22" Text="{Binding Value}" />
+                                    <TextBlock Style="{StaticResource Text.Meta}" TextWrapping="Wrap" Text="{Binding Detail}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding ProbeAdvice.Length, Converter={StaticResource VisibleWhen}}">
+                        <Path Style="{StaticResource Icon}" Data="{StaticResource IconInfo}" Stroke="{StaticResource AccentBrush}" VerticalAlignment="Top" Margin="0,1,8,0" />
+                        <TextBlock Style="{StaticResource Text.Base}" TextWrapping="Wrap" MaxWidth="900" Text="{Binding ProbeAdvice}" />
+                    </StackPanel>
+                    <Button Style="{StaticResource Button.Ghost}" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding ToggleRawCommand}" Content="Detalhes"
+                            Visibility="{Binding RawOutput.Length, Converter={StaticResource VisibleWhen}}" />
+                    <TextBox Style="{x:Null}" IsReadOnly="True" Margin="0,6,0,0" MaxHeight="260" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                             FontFamily="Consolas" FontSize="11" Background="Transparent" Foreground="{StaticResource TextSecondaryBrush}" BorderThickness="0"
+                             Text="{Binding RawOutput, Mode=OneWay}" Visibility="{Binding ShowRaw, Converter={StaticResource VisibleWhen}}" />
                 </StackPanel>
             </Border>
             <TextBlock Style="{StaticResource Text.Secondary}" Text="Analisa uma unidade para ver sugestões." Visibility="{Binding HasAdvice, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />

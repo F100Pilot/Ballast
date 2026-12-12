@@ -21,6 +21,15 @@ public partial class App : Application
     {
         base.OnStartup(e);
         var args = e.Args;
+
+        // Elevated helper (ADR-0007): no window, no data folder, no rules; runs the fixed probe and exits.
+        if (DiskDoctor.Domain.SystemItems.ElevatedProbeArguments.IsProbeInvocation(args))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Shutdown(DiskDoctor.Infrastructure.Windows.ElevatedProbeHost.Run(args));
+            return;
+        }
+
         if (args.Contains("--headless", StringComparer.OrdinalIgnoreCase))
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;

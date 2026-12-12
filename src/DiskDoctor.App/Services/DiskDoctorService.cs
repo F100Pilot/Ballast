@@ -57,6 +57,9 @@ public sealed class DiskDoctorService
 
     public IScanScheduler Scheduler => _backend.Scheduler;
 
+    /// <summary>US-8.1 elevated measurement; null when this build cannot start the helper.</summary>
+    public DiskDoctor.Domain.SystemItems.ISystemProbe? SystemProbe => _backend.SystemProbe;
+
     public IReadOnlyList<DriveStatus> GetDrives() => _backend.Drives.GetDrives();
 
     /// <summary>The ready drive that contains the path, or null (used to show "% do disco").</summary>

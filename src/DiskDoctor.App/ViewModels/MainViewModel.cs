@@ -39,7 +39,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         LargeFiles = new LargeFilesViewModel(service, Session, paths => _ = CleanSelectionAsync(paths));
         Growth = new GrowthViewModel(service, Session);
         Cleanup = new CleanupViewModel(service, Session);
-        System = new SystemViewModel(Session);
+        System = new SystemViewModel(Session, service.SystemProbe);
         Reports = new ReportsViewModel(service, Session);
         NavigateCommand = new RelayCommand(p => { if (p is string s && Enum.TryParse<Section>(s, out var target)) { Section = target; } });
     }
@@ -99,6 +99,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         _drives?.Dispose();
         _deletions?.Dispose();
+        System.Dispose();
         Analysis.Dispose();
     }
 

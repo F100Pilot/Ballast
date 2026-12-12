@@ -35,4 +35,5 @@ public sealed record Backend(
     string DataDirectory,
     string LogDirectory,
     string ReportsDirectory,
-    bool IsDemo);
+    bool IsDemo,
+    DiskDoctor.Domain.SystemItems.ISystemProbe? SystemProbe = null);
