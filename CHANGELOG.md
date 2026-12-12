@@ -3,7 +3,26 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-PT/1.1.0/). Versões: `MAJOR.MINOR.PATCH.BUILD`. As três primeiras partes seguem [SemVer](https://semver.org/lang/pt-PT/); BUILD é o número do build de CI.
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-12
 ### Added
+- **Itens de sistema (US-8.1/8.2)**: em Sistema, "Analisar itens de sistema (requer admin)" mede os pontos de restauro (vssadmin) e o WinSxS (DISM).
+  - Só esta medição pede elevação (UAC), num processo à parte que corre os dois comandos em modo de leitura e termina. A app continua sem admin.
+  - Mostra o espaço usado, o recuperável e sugestões em texto. A app não aplica nenhuma, e o texto original do Windows fica disponível em "Detalhes".
+- **Arquivos já extraídos (US-5.3)**: um `.zip` (ou `.7z`/`.rar`, se o 7-Zip estiver instalado) cujo conteúdo completo, com os mesmos nomes e tamanhos, já existe na pasta ao lado aparece em Limpeza como sugestão REVER.
+- **Duplicados** (nova secção, Ctrl+4): ficheiros com conteúdo igual numa pasta, confirmados por tamanho e SHA-256.
+  - Hardlinks e ficheiros só na nuvem nunca contam como cópias.
+  - Uma cópia de cada grupo fica sempre por selecionar. "Selecionar cópias" mantém a mais antiga.
+  - As cópias escolhidas seguem para o assistente de limpeza.
+- **Alerta com a app fechada**: a análise semanal agendada mostra uma notificação do Windows se algum disco tiver menos de 10 % livre.
+- **Exportar CSV** em Ficheiros grandes e em Crescimento (separador `;`, UTF-8; protegido contra fórmulas).
+- **Desempenho medido**: no fim de cada análise, a barra de estado mostra ficheiros/s, MB/s e a estimativa para 500 GB. Cada análise fica registada em `logs\perf.jsonl`. `--headless --benchmark --scan <raiz>` mede à velocidade máxima.
+- **Release no GitHub**: ao criar uma tag `vX.Y.Z`, o CI publica o executável em zip com as notas desta secção.
+
+### Changed
+- Atalhos: Duplicados é Ctrl+4; Crescimento, Limpeza, Sistema e Relatórios passam a Ctrl+5…8.
+
+### Added (já disponível nos builds 0.2.0.x)
 - **Limpeza por seleção manual**: seleciona pastas ou ficheiros na Análise ou em Ficheiros grandes e carrega em "Limpar seleção (n)…". Os itens entram no mesmo assistente seguro: deny-list, bloqueios, confirmação com atraso e Reciclagem.
 - **Treemap colorido por Tipo (por defeito), Idade ou Categoria**, com seletor e legenda.
   - **Tipo**: vídeo, imagens, áudio, arquivos, programas, jogos/3D, código/modelos, documentos e discos virtuais, com uma barra que mostra a mistura de tipos em cada bloco.

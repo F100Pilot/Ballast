@@ -50,13 +50,15 @@ Gera `publish/DiskDoctor.exe` (self-contained, um só ficheiro). O CI publica-o 
 |---|---|
 | *(nenhum)* | Abre a app com os discos reais. |
 | `--demo` | Abre a app com dados simulados (nada é lido nem apagado do disco). |
-| `--scan <raiz> --headless` | Analisa sem interface e guarda um snapshot. Usado pela tarefa semanal; **nunca limpa**. |
+| `--scan <raiz> --headless` | Analisa sem interface e guarda um snapshot. Usado pela tarefa semanal; **nunca limpa**. Se um disco tiver menos de 10 % livre, mostra uma notificação do Windows. |
+| `--scan <raiz> --headless --benchmark` | Igual, mas à velocidade máxima (sem modo de fundo), para medir o desempenho. O resultado fica em `logs\perf.jsonl`. |
+| `--elevated-probe <pipe>` | Uso interno: o processo auxiliar elevado da secção Sistema. Recusa quaisquer outros argumentos. |
 
 ## Como apagar ficheiros
 Há duas formas, e ambas passam pelo mesmo assistente seguro: lista exata, deny-list, verificação de processos, "Revi a lista", 3 s de espera e Reciclagem por defeito.
 
-1. **Sugestões** (Limpeza, Ctrl+5): caches, temporários, Downloads antigos… Marca as categorias e carrega em **Pré-visualizar (dry-run)**.
-2. **A tua escolha** (Análise, Ctrl+2, ou Ficheiros grandes, Ctrl+3):
+1. **Sugestões** (Limpeza, Ctrl+6): caches, temporários, Downloads antigos… Marca as categorias e carrega em **Pré-visualizar (dry-run)**.
+2. **A tua escolha** (Análise, Ctrl+2, Ficheiros grandes, Ctrl+3, ou Duplicados, Ctrl+4):
    1. seleciona pastas ou ficheiros na tabela (Ctrl/Shift + clique);
    2. carrega em **Limpar seleção (n)…**;
    3. o assistente abre no passo **Rever**, com os itens já marcados;
@@ -65,7 +67,7 @@ Há duas formas, e ambas passam pelo mesmo assistente seguro: lista exata, deny-
 As pastas do sistema (Windows, Program Files, raízes de perfis…) nunca são apagadas, mesmo que as selecionares. Ficam na lista de excluídos e a recusa fica registada.
 
 ## Atalhos
-`Ctrl+1…7` mudam de secção · `F5` analisa · `Esc` cancela a análise ou volta atrás no assistente · `Backspace` sobe um nível na árvore.
+`Ctrl+1…8` mudam de secção · `F5` analisa · `Esc` cancela a análise ou volta atrás no assistente · `Backspace` sobe um nível na árvore.
 
 ## Dados locais
 Ficam todos em `%LOCALAPPDATA%\DiskDoctor\`. Podes mudar a pasta com a variável de ambiente `DISKDOCTOR_DATA_DIR`.
@@ -76,11 +78,13 @@ Ficam todos em `%LOCALAPPDATA%\DiskDoctor\`. Podes mudar a pasta com a variável
 | `logs\actions-AAAAMM.jsonl` | Uma linha por ação de limpeza: o quê, quanto, quando e resultado. Nunca o conteúdo dos ficheiros. |
 | `rules.local.json` | *(opcional)* Regras próprias, que se juntam às embutidas. Se forem inválidas, são ignoradas por inteiro. |
 | `reports\` | Relatórios HTML/TXT exportados. |
+| `logs\perf.jsonl` | Uma linha por análise: duração, ficheiros, bytes, ficheiros/s e estimativa para 500 GB. Sem nomes de ficheiros. |
 
 ## Desempenho e consumo
 - **Memória da análise**: limitada pelo número de pastas, não de ficheiros.
 - **Paralelismo**: limitado (2–8 threads), para o PC continuar fluido durante a análise.
 - **Análise agendada**: corre em modo de fundo do Windows (prioridade baixa de CPU e disco).
+- **Medir no teu PC** (objetivo: 500 GB em menos de 5 min): a barra de estado mostra o ritmo e a estimativa no fim de cada análise; para uma medição limpa, corre `DiskDoctor.exe --headless --benchmark --scan C:\` e vê a última linha de `%LOCALAPPDATA%\DiskDoctor\logs\perf.jsonl`.
 - **Animações**: a 24 fps, param quando a janela não está em foco ou está minimizada, e desligam por completo com "Mostrar animações" desativado nas definições do Windows.
 
 ## Segurança (resumo)
@@ -91,6 +95,8 @@ Ficam todos em `%LOCALAPPDATA%\DiskDoctor\`. Podes mudar a pasta com a variável
   - os itens REVER são marcados um a um;
   - o botão de executar só fica ativo 3 s depois de confirmares que reviste a lista;
   - a eliminação permanente exige escrever `ELIMINAR`.
+- **Admin só a pedido**: a medição de pontos de restauro e WinSxS corre num processo elevado à parte, que aceita apenas um nome de pipe aleatório, corre dois comandos fixos de leitura (`vssadmin list shadowstorage`, `DISM /AnalyzeComponentStore`) e termina (ADR-0007).
+- **Duplicados e arquivos**: o conteúdo dos ficheiros é lido só para calcular hashes ou listar arquivos, nunca é guardado nem registado. O 7-Zip só é usado a partir da pasta de instalação padrão, nunca do PATH.
 - **Bloqueios**: mostra PID, command line e processo pai. Só termina um processo depois de duas confirmações, para esse processo.
 
 Detalhes: [`docs/architecture.md`](docs/architecture.md) (threat model §9) e [`docs/adr/`](docs/adr/).
